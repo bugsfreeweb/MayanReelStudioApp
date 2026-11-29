@@ -1,1309 +1,942 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070605">
 <title>Mayan Reel Studio — the offline cinematic studio for Windows</title>
-<meta name="description" content="An all-in-one video studio for Windows: edit, generate, caption, mix and export — offline, GPU-first, MIT licensed.">
-<meta name="theme-color" content="#0A0B0D">
-<meta property="og:title" content="Mayan Reel Studio">
-<meta property="og:description" content="Edit, generate, caption, mix and export — offline, GPU-first, MIT licensed.">
-<meta property="og:image" content="assets/mayan-reel-studio-logo.png">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<meta name="description" content="An offline, GPU-first video studio for Windows: frame-accurate editing, Bengali-first captions, VST3 audio, 3D motion, burned-in text removal and export — MIT licensed, no account, no watermark.">
+<meta name="author" content="Bugsfree Studio">
+<link rel="canonical" href="https://bugsfreeweb.github.io/MayanReelStudioApp/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mayan Reel Studio — edit, caption, mix and export offline">
+<meta property="og:description" content="A frame-accurate editor, Bengali-first captions with 48 font families, VST3 audio, 3D motion and hardware-accelerated export. Windows 10/11 x64, MIT licensed, nothing uploaded.">
+<meta property="og:image" content="assets/cover.jpg">
+<meta property="og:url" content="https://bugsfreeweb.github.io/MayanReelStudioApp/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/webp" href="assets/mark.webp">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>try{var __t=localStorage.getItem('mrs-theme');if(__t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+<link rel="preload" href="assets/fonts/bodoni-moda-normal-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/hind-siliguri-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Type is self-hosted in assets/fonts (476 KB, ten subsets): the page makes no third-party request and renders
+     offline, which is the same promise the app makes. -->
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mayan Reel Studio",
+"applicationCategory":"MultimediaApplication","operatingSystem":"Windows 10, Windows 11",
+"softwareVersion":"1.1.32","license":"https://opensource.org/licenses/MIT",
+"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+"downloadUrl":"https://github.com/bugsfreeweb/MayanReelStudioApp/releases/latest",
+"publisher":{"@type":"Organization","name":"Bugsfree Studio"}}
+</script>
 <style>
-:root{
-  --bg:#0A0B0D; --bg2:#0E0F12; --panel:#121419; --panel2:#161922;
-  --ink:#F5F2EA; --muted:#9AA0A6; --muted2:#6E747C;
-  --gold:#E7C06A; --gold2:#C8923B; --champ:#F6E7B8; --champ2:#F3DFA9;
-  --line:rgba(231,192,106,.16); --line2:rgba(255,255,255,.07);
-  --ok:#38D39F; --wip:#E7C06A; --plan:#7A8290;
-  --shadow:0 30px 80px -30px rgba(0,0,0,.9);
-  --font:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,"Helvetica Neue",Arial,sans-serif;
-  --serif:ui-serif,"Iowan Old Style","Palatino Linotype",Georgia,"Times New Roman",serif;
-  --ease:cubic-bezier(.16,1,.3,1);
-  --maxw:1180px;
+:root{--bg:#070605;--panel:#100E0C;--panel2:#171411;--line:#2A241E;--bone:#F1E7D3;--mute:#A09584;--amber:#F2A33A;--teal:#2FA7A0;--red:#E5483A;
+--disp:'Bodoni Moda','Noto Serif Bengali',serif;--body:'Hind Siliguri',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(78px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--bg);color:var(--bone);font:400 17px/1.6 var(--body);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}p{margin:0;text-wrap:pretty}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+h1,h2,h3{font-family:var(--disp);font-weight:600;margin:0;line-height:1.02;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:clamp(2.1rem,5.2vw,4.2rem);font-style:italic}
+h3{font-size:1.4rem}
+.wrap{width:min(1200px,100% - 40px);margin-inline:auto}
+section{padding:clamp(64px,10vw,128px) 0;position:relative}
+.lede{color:var(--mute);max-width:56ch;margin-top:18px}
+.tc{font:500 .82rem var(--mono);color:var(--amber);letter-spacing:.04em}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:500 .78rem var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--amber);margin-bottom:20px}
+.eyebrow::before{content:"";width:34px;height:1px;background:linear-gradient(90deg,var(--amber),transparent)}
+.hint{color:var(--mute);font-size:.9rem;margin-top:16px;max-width:70ch}
+/* grain + film leader + letterbox */
+.grain{position:fixed;inset:-50%;z-index:80;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:gr .6s steps(4) infinite}
+@keyframes gr{25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+.leader{position:fixed;inset:0;z-index:99;background:#050403;display:grid;place-items:center;transition:opacity .6s}
+.leader.off{opacity:0;pointer-events:none}
+.ring{position:relative;width:min(58vw,240px);aspect-ratio:1;border:2px solid var(--amber);border-radius:50%;display:grid;place-items:center}
+.ring::before,.ring::after{content:"";position:absolute;background:var(--line)}
+.ring::before{left:-30%;right:-30%;top:50%;height:1px}.ring::after{top:-30%;bottom:-30%;left:50%;width:1px}
+.ring i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(242,163,58,.5),transparent 30%);animation:sw .8s linear infinite}
+@keyframes sw{to{transform:rotate(360deg)}}
+.ring b{position:relative;z-index:1;font:600 clamp(4.6rem,20vw,8.4rem) var(--disp);font-style:italic}
+.leader .lg{position:absolute;top:11%;height:min(14vh,92px);width:auto;filter:drop-shadow(0 0 28px rgba(242,163,58,.55))}
+.leader .lt{position:absolute;bottom:12%;font:500 .8rem var(--mono);letter-spacing:.3em;color:var(--mute)}
+.leader .btn{position:absolute;top:calc(20px + env(safe-area-inset-top,0px));right:20px}
+.lb{position:fixed;left:0;right:0;height:50.5vh;background:#000;z-index:95;transition:transform 1.2s cubic-bezier(.7,0,.2,1) .2s}
+.lb.t{top:0}.lb.b{bottom:0}
+body.go .lb.t{transform:translateY(-100%)}body.go .lb.b{transform:translateY(100%)}
+.lb span{position:absolute;left:0;right:0;text-align:center;font:500 .8rem var(--mono);color:var(--amber);letter-spacing:.3em}
+.lb.t span{bottom:14px}.lb.b span{top:14px}
+body:not(.go){overflow:hidden}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;z-index:98;background:var(--amber);color:#1A0F00;font:600 1rem var(--body);padding:12px 22px;border-radius:99px;transition:.4s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+/* nav */
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:70;background:linear-gradient(#070605,rgba(7,6,5,0));border-bottom:1px solid transparent;transition:border-color .3s,background .3s}
+nav.top.sc{background:rgba(7,6,5,.86);backdrop-filter:blur(16px) saturate(140%);border-color:var(--line)}
+nav.top .wrap{display:flex;justify-content:space-between;align-items:center;height:74px;gap:18px}
+.logo{display:flex;gap:11px;align-items:center;font:600 1.16rem var(--disp);font-style:italic;white-space:nowrap}
+.logo img{height:32px;width:auto;filter:drop-shadow(0 0 10px rgba(242,163,58,.3))}
+.links{display:flex;gap:26px;color:var(--mute);font-size:.95rem;align-items:center}
+.links a:hover{color:var(--bone)}
+.navcta{display:flex;align-items:center;gap:10px}
+/* buttons */
+.btn{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 24px;border-radius:14px;font:600 1rem/1 var(--body);color:var(--bone);border:1px solid rgba(241,231,211,.16);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 8px 24px -14px #000;cursor:pointer;text-decoration:none;transition:translate .25s cubic-bezier(.2,.7,.2,1),border-color .25s,background .25s,box-shadow .25s,color .25s}
+.btn:hover{border-color:rgba(242,163,58,.7);background:linear-gradient(180deg,rgba(242,163,58,.16),rgba(242,163,58,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 14px 34px -16px rgba(242,163,58,.55)}
+.btn:active{transform:scale(.97)}
+.btn.sm{min-height:42px;padding:0 16px;gap:8px;font-size:.92rem;border-radius:11px}
+.btn.a{color:#1E1100;border-color:#FFD99A;background:linear-gradient(135deg,#FFE0A3 0%,#F6B14A 38%,#E9962A 62%,#C77A14 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -2px 0 rgba(120,60,0,.28),0 12px 34px -10px rgba(242,163,58,.65)}
+.btn.a:hover{border-color:#FFE8BE;background:linear-gradient(135deg,#FFE8BC 0%,#F9BD5C 38%,#EEA033 62%,#D3831B 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 18px 46px -10px rgba(242,163,58,.85)}
+.ic{width:20px;height:20px;flex:none;display:block}
+.btn .bi{display:grid;place-items:center}
+.btn .bo{width:30px;height:30px;border-radius:50%;background:rgba(30,17,0,.16);margin-right:-10px;display:grid;place-items:center}
+.btn .bo .ic{width:17px;height:17px}
+.btn.g .bi{position:relative}
+.btn.g .bi::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--amber);opacity:0;animation:pr 1.8s ease-out infinite}
+@keyframes pr{0%{transform:scale(.7);opacity:.7}100%{transform:scale(1.9);opacity:0}}
+.btn:hover .ar{animation:dlb .9s ease-in-out infinite}
+@keyframes dlb{0%,100%{transform:translateY(-1px)}50%{transform:translateY(3px)}}
+/* hero */
+.hero{min-height:min(100svh,920px);padding:0;display:grid;align-items:end;overflow:hidden}
+.scene{position:absolute;inset:0}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.scene g{transition:transform .25s ease-out;transform:translate(calc(var(--mx,0)*var(--k)*1px),calc(var(--sy,0)*var(--k)*-1px))}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 38%,rgba(7,6,5,.75) 74%,var(--bg) 99%),radial-gradient(ellipse at 50% 120%,rgba(0,0,0,.7),transparent 60%)}
+.flare{position:absolute;left:0;right:0;top:40%;height:3px;background:linear-gradient(90deg,transparent,rgba(120,225,255,0) 18%,rgba(120,225,255,.85) 50%,rgba(120,225,255,0) 82%,transparent);filter:blur(1px);z-index:2;opacity:.75;mix-blend-mode:screen}
+.hero .wrap{position:relative;z-index:3;padding:0 0 clamp(40px,7vw,84px)}
+.hl{height:clamp(52px,7.5vw,84px);width:auto;display:block;margin-bottom:12px;filter:drop-shadow(0 0 30px rgba(242,163,58,.5))}
+.hero h1{font-size:clamp(3rem,11.5vw,9.6rem);font-style:italic;line-height:.9;text-shadow:0 8px 50px rgba(0,0,0,.65)}
+.hero h1 em{display:block;font-style:normal;font-size:.24em;letter-spacing:.44em;margin-top:.7em;color:var(--amber);font-weight:600;font-family:var(--mono)}
+.hero p{max-width:44ch;margin-top:22px;font-size:1.1rem;color:#D9CDB6}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.hmeta{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:26px;font:500 .8rem var(--mono);color:var(--mute);letter-spacing:.04em}
+.hmeta b{color:var(--bone);font-weight:500}
+.slate{position:absolute;right:20px;top:96px;z-index:3;text-align:right;display:grid;gap:4px;font:500 .76rem var(--mono);color:var(--amber);letter-spacing:.08em}
+.slate span:last-child{color:var(--mute)}
+/* marquee + stats */
+.mq{overflow:hidden;border-block:1px solid var(--line);background:#0B0908;padding:16px 0}
+.mq div{display:flex;gap:48px;width:max-content;animation:mq 44s linear infinite;font:italic 600 1.5rem var(--disp)}
+.mq span::after{content:"✦";color:var(--amber);margin-left:48px;font-style:normal}
+@keyframes mq{to{transform:translateX(-50%)}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:clamp(44px,6vw,76px) 0}
+.stats b{display:block;font:600 clamp(2.2rem,5.6vw,4rem) var(--disp);font-style:italic;color:var(--amber);line-height:1}
+.stats span{color:var(--mute);font-size:.92rem}
+/* manifesto */
+.four{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:42px}
+.mini{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:24px;position:relative;overflow:hidden}
+.mini::before{content:"";position:absolute;inset:0;background:radial-gradient(300px circle at 0% 0%,rgba(242,163,58,.08),transparent 60%);pointer-events:none}
+.mini .k{font:500 .76rem var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
+.mini h3{font-size:1.44rem;margin:10px 0 8px}
+.mini p{color:var(--mute);font-size:.96rem}
+/* editor mock */
+.edit{background:linear-gradient(var(--bg),#0B0908 20%,#0B0908 80%,var(--bg))}
+.ui{margin-top:44px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;box-shadow:0 50px 120px -30px rgba(242,163,58,.22)}
+.ui-top{display:flex;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line);font-size:.82rem;color:var(--mute)}
+.ui-main{display:grid;grid-template-columns:190px 1fr 210px;min-height:340px}
+.bin,.insp{padding:14px;background:var(--panel2);display:grid;gap:10px;align-content:start;font-size:.8rem;color:var(--mute)}
+.bin{border-right:1px solid var(--line)}.insp{border-left:1px solid var(--line)}
+.th{height:58px;border-radius:5px;position:relative}
+.th::after{content:attr(data-n);position:absolute;left:6px;bottom:4px;font:500 .68rem var(--mono);color:#fff;text-shadow:0 1px 4px #000}
+.mon{position:relative;background:#000;display:grid;place-items:end center;overflow:hidden}
+.mon .pic{position:absolute;inset:0;background:radial-gradient(60% 50% at 70% 30%,rgba(242,163,58,.55),transparent 65%),linear-gradient(180deg,#0E3A3D,#1B1410 70%)}
+.mon video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}
+.mon .bars{position:absolute;left:0;right:0;height:11%;background:#070605;z-index:2}.mon .bars.b{bottom:0}
+.mon .sub{position:relative;z-index:3;margin-bottom:9%;font-weight:600;font-size:clamp(1rem,2.2vw,1.6rem);text-shadow:0 2px 10px #000;min-height:1.6em;text-align:center;padding:0 10px}
+.mon .tcb{position:absolute;top:12px;left:14px;z-index:3}
+.sl{display:grid;gap:5px}
+.sl i{display:block;height:4px;background:var(--line);border-radius:2px;position:relative}
+.sl i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--w);background:var(--amber);border-radius:2px}
+.scope{height:64px;border:1px solid var(--line);border-radius:4px;background:repeating-linear-gradient(0deg,transparent 0 15px,#2A241E 15px 16px);position:relative;overflow:hidden}
+.scope svg{position:absolute;inset:0;width:100%;height:100%}
+.tl{border-top:1px solid var(--line);padding:0 0 14px;position:relative;background:#0D0B09}
+.ruler{height:26px;border-bottom:1px solid var(--line);margin-left:70px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 7.5%);position:relative}
+.row{display:flex;height:34px;margin:6px 0 0;align-items:stretch}
+.row b{width:70px;font:500 .72rem/34px var(--mono);color:var(--mute);padding-left:14px}
+.row div{flex:1;position:relative}
+.row div span{position:absolute;top:0;bottom:0;border-radius:4px;font:600 .72rem/34px var(--body);padding:0 9px;color:#140C02;overflow:hidden;white-space:nowrap}
+.k1{background:var(--amber)}.k2{background:var(--teal)}.k3{background:#C9B79A}.k4{background:var(--red);color:#fff!important}
+.ph{position:absolute;top:0;bottom:0;left:calc(70px + var(--p,0)*(100% - 70px));width:2px;background:var(--bone);z-index:4;box-shadow:0 0 14px rgba(241,231,211,.5)}
+.ph::before{content:"";position:absolute;top:0;left:-6px;border:7px solid transparent;border-top-color:var(--bone)}
+/* feature slider */
+.vp{overflow:hidden;touch-action:pan-y;cursor:grab;border-radius:8px}
+.vp:active{cursor:grabbing}
+.trk{display:flex;gap:18px;transition:transform .6s cubic-bezier(.2,.7,.2,1);will-change:transform;user-select:none}
+.trk .fr{flex:0 0 calc((100% - 36px)/3);scroll-snap-align:start}
+.trk.dg{transition:none}
+.fr{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:26px;display:grid;gap:12px;align-content:start;min-height:330px;transition:border-color .25s}
+.fr::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(220px circle at var(--x,-50%) var(--y,-50%),rgba(242,163,58,.14),transparent 60%)}
+.fr:hover{border-color:rgba(242,163,58,.55)}
+.fr p{color:var(--mute);font-size:.95rem}
+.fr ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px;font-size:.88rem;color:#BEB2A0}
+.fr li{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:baseline}
+.fr li::before{content:"·";color:var(--amber);font-weight:700}
+.fr .bn{font:700 2.2rem/1.2 'Noto Serif Bengali',serif;color:var(--amber);margin-top:auto}
+.ib{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:var(--amber);background:linear-gradient(145deg,rgba(242,163,58,.2),rgba(242,163,58,.04));border:1px solid rgba(242,163,58,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 26px -12px rgba(242,163,58,.6)}
+.ib .ic{width:24px;height:24px}
+.st2{font:500 .68rem var(--mono);letter-spacing:.12em;color:var(--teal);border:1px solid rgba(47,167,160,.4);border-radius:99px;padding:3px 9px;justify-self:start;text-transform:uppercase}
+.ctl{display:flex;align-items:center;gap:16px;margin-top:22px}
+.cb{position:relative;overflow:hidden;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:var(--bone);border:1px solid rgba(241,231,211,.16);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));cursor:pointer;transition:background .25s,border-color .25s,color .25s,transform .2s}
+.cb:hover:not(:disabled){background:linear-gradient(135deg,#FFE0A3,#F0A234);color:#1E1100;border-color:#FFD99A}
+.cb:disabled{opacity:.35;cursor:default}
+.cb .ic{width:22px;height:22px}
+.pb{flex:1;height:2px;background:var(--line);border-radius:2px;overflow:hidden}
+.pb i{display:block;height:100%;width:33%;background:var(--amber);transition:width .5s,margin .5s}
+@media (max-width:1000px){.trk .fr{flex-basis:calc((100% - 18px)/2)}}
+@media (max-width:640px){.trk .fr{flex-basis:86%}}
+</style>
+<style>
+/* living graph */
+.gmap{display:grid;grid-template-columns:1fr 320px;gap:16px;margin-top:40px}
+.gv{position:relative;border:1px solid var(--line);border-radius:12px;background:radial-gradient(70% 60% at 50% 40%,#18130F,#080605);overflow:hidden;height:min(72vh,600px);min-height:420px}
+.gv canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.gt{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:2;pointer-events:none}
+.gt>*{pointer-events:auto}
+.gt input{min-height:40px;width:170px;max-width:100%;border:1px solid var(--line);border-radius:8px;background:rgba(16,14,12,.85);color:var(--bone);padding:0 12px;font:400 .92rem var(--body)}
+.chip2{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:rgba(16,14,12,.85);color:var(--mute);font:500 .85rem var(--body);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.chip2 .dt{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.chip2[aria-pressed=true]{color:#1A0F00;background:var(--amber);border-color:var(--amber)}
+.chip2[aria-pressed=true] .dt{background:#1A0F00;box-shadow:none}
+.gz{position:absolute;right:12px;bottom:12px;display:grid;gap:6px;z-index:2}
+.gz button{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--bone);border:1px solid rgba(241,231,211,.16);background:rgba(16,14,12,.88);cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .2s}
+.gz button:hover{background:var(--amber);color:#1E1100;border-color:#FFD99A}
+.gz .ic{width:18px;height:18px}
+.lg2{position:absolute;left:14px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.8rem;color:var(--mute);z-index:2;max-width:70%}
+.lg2 span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--c);box-shadow:0 0 8px var(--c)}
+.gside{display:grid;gap:14px;align-content:start}
+.gcard{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:18px}
+.gcard h3{font-size:1.15rem;margin-bottom:8px}
+.live{display:inline-flex;align-items:center;gap:8px;font:500 .78rem var(--mono);color:var(--mute)}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.live.on{color:var(--teal)}.live.on::before{background:var(--teal);box-shadow:0 0 10px var(--teal);animation:rec 1.4s infinite}
+@keyframes rec{50%{opacity:.25}}
+.gst{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.gst b{display:block;font:600 1.6rem var(--disp);font-style:italic;color:var(--amber);line-height:1}
+.gst span{font-size:.78rem;color:var(--mute)}
+.act{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px}
+.act li button{all:unset;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:8px 6px;border-radius:6px;cursor:pointer;width:calc(100% - 12px)}
+.act li button:hover,.act li button:focus-visible{background:var(--panel2)}
+.act code{font:500 .74rem var(--mono);color:var(--red)}
+.act em{font-style:normal;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.act small{grid-column:2;color:var(--mute);font-size:.76rem}
+.sel p{color:var(--mute);font-size:.9rem}
+.sel .nb{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sel .nb button{min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:99px;background:transparent;color:var(--bone);font:400 .8rem var(--body);cursor:pointer}
+@media (max-width:860px){.gmap{grid-template-columns:1fr}.gv{height:460px}.lg2{max-width:62%}}
+/* bangla title card */
+.frame{position:relative;margin-top:44px;aspect-ratio:21/9;min-height:0;background:radial-gradient(70% 90% at 75% 20%,rgba(242,163,58,.45),transparent 60%),linear-gradient(160deg,#0F3F43,#0B0908 75%);border-radius:6px;display:grid;place-items:end center;overflow:hidden;border:1px solid var(--line)}
+.frame::before,.frame::after{content:"";position:absolute;left:0;right:0;height:8%;background:#070605}
+.frame::before{top:0}.frame::after{bottom:0}
+.frame textarea{position:relative;z-index:2;width:90%;margin-bottom:12%;background:transparent;border:0;border-bottom:1px dashed var(--line);color:var(--bone);text-align:center;font-size:clamp(1.5rem,4.6vw,3.4rem);line-height:1.35;resize:none;height:1.6em;text-shadow:0 3px 16px #000;font-family:'Hind Siliguri',sans-serif}
+.fonts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.fonts button{min-height:44px;padding:0 18px;border:1px solid var(--line);background:transparent;color:var(--bone);border-radius:99px;font:500 1rem var(--body);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.fonts button[aria-pressed=true]{background:var(--amber);color:#1A0F00;border-color:var(--amber)}
+/* polyglot */
+.poly .big{font:700 clamp(3.4rem,14vw,10rem)/1.25 'Noto Serif Bengali',var(--disp);color:var(--amber);height:1.3em;margin-top:20px;transition:opacity .3s}
+.cells{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:30px}
+.cells div{border:1px solid var(--line);border-radius:8px;padding:18px;background:var(--panel)}
+.cells b{display:block;font:600 1.6rem var(--disp)}
+.cells span{color:var(--mute);font-size:.9rem}
+/* reels */
+.reels{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:44px}
+.reel{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer;text-align:left;padding:0;color:var(--bone);display:grid;align-items:end;background:#0B0908}
+.reel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.reel::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(260px circle at var(--x,50%) var(--y,50%),rgba(255,255,255,.18),transparent 60%),repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)}
+.reel .rec{position:absolute;top:14px;left:16px;z-index:2;font:500 .78rem var(--mono)}
+.reel .rec::before{content:"● ";color:var(--red)}
+.reel .pl{position:absolute;inset:0;margin:auto;width:68px;height:68px;z-index:2;border-radius:50%;background:rgba(7,6,5,.5);border:1px solid rgba(241,231,211,.7);display:grid;place-items:center;backdrop-filter:blur(6px);transition:transform .25s}
+.reel:hover .pl{transform:scale(1.14)}
+.reel .pl::after{content:"";border:11px solid transparent;border-left:17px solid var(--bone);margin-left:6px}
+.reel div{position:relative;z-index:2;padding:18px 20px;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+.reel strong{font:600 1.5rem var(--disp);display:block}
+.reel small{color:#D9CDB6;font-size:.9rem}
+.modal{position:fixed;inset:0;z-index:97;background:rgba(0,0,0,.94);display:grid;place-items:center;align-content:center;padding:20px}
+.modal[hidden]{display:none}
+.modal video{width:min(1000px,100%);max-height:70vh;background:#000;border:1px solid var(--line);border-radius:6px}
+.modal p{color:var(--mute);margin-top:12px;font-size:.9rem;text-align:center}
+.modal .x{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:16px;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel);color:var(--bone);cursor:pointer;transition:background .2s,color .2s,transform .3s}
+.modal .x:hover{background:var(--amber);color:#1E1100;transform:rotate(90deg)}
+/* measured board */
+.board{margin-top:40px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.board table{width:100%;border-collapse:collapse;font-size:.94rem}
+.board th,.board td{text-align:left;padding:14px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+.board th{font:500 .72rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);background:var(--panel2)}
+.board tr:last-child td{border-bottom:0}
+.board td.n{font:600 1.2rem var(--disp);font-style:italic;color:var(--amber);white-space:nowrap}
+.board td span{display:block;color:var(--mute);font-size:.86rem;margin-top:3px}
+/* play */
+.play{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:44px}
+.pbox{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:24px;min-height:340px;display:grid;align-content:space-between;gap:14px}
+.pbox p{color:var(--mute);font-size:.92rem;margin-top:6px}
+.stage3d{perspective:700px;display:grid;place-items:center;height:220px;touch-action:none;cursor:grab}
+.cube{position:relative;width:120px;height:120px;transform-style:preserve-3d;transform:rotateX(var(--rx,-20deg)) rotateY(var(--ry,30deg))}
+.cube i{position:absolute;inset:0;border:1px solid rgba(241,231,211,.55);background:linear-gradient(135deg,rgba(242,163,58,.28),rgba(47,167,160,.22));box-shadow:inset 0 0 30px rgba(255,255,255,.12)}
+.cube i:nth-child(1){transform:translateZ(60px)}.cube i:nth-child(2){transform:rotateY(180deg) translateZ(60px)}
+.cube i:nth-child(3){transform:rotateY(90deg) translateZ(60px)}.cube i:nth-child(4){transform:rotateY(-90deg) translateZ(60px)}
+.cube i:nth-child(5){transform:rotateX(90deg) translateZ(60px)}.cube i:nth-child(6){transform:rotateX(-90deg) translateZ(60px)}
+.kb{display:grid;gap:6px;justify-items:center}
+.kr{display:flex;gap:6px}
+.key{width:clamp(24px,7.4vw,40px);height:clamp(34px,9vw,44px);border:1px solid var(--line);border-bottom-width:4px;border-radius:6px;background:var(--panel2);color:var(--mute);font:500 .85rem var(--mono);cursor:pointer;padding:0;transition:transform .08s,background .08s,color .08s}
+.key.on{background:var(--amber);color:#1A0F00;transform:translateY(3px);border-bottom-width:1px;box-shadow:0 0 24px rgba(242,163,58,.6)}
+.key.sp{width:clamp(150px,40vw,230px)}
+.kout{font:500 1.1rem var(--mono);color:var(--amber);min-height:1.6em;text-align:center;word-break:break-all}
+/* schedule */
+.scn{list-style:none;padding:0;margin:44px 0 0;display:grid;gap:0}
+.scn li{display:grid;grid-template-columns:130px 1fr auto;gap:18px;align-items:baseline;padding:22px 0;border-top:1px solid var(--line)}
+.scn li:last-child{border-bottom:1px solid var(--line)}
+.scn h3{font-size:1.45rem}
+.scn p{color:var(--mute);font-size:.95rem;margin-top:4px}
+.st{font:500 .78rem var(--mono);padding:4px 12px;border:1px solid var(--line);border-radius:99px;color:var(--mute);white-space:nowrap}
+.sh .st{color:var(--teal);border-color:var(--teal)}.ip .st{color:var(--amber);border-color:var(--amber)}
+.sh h3{color:var(--bone)}.pl h3{color:#9C9180}
+/* download */
+.dl{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;margin-top:44px;align-items:start}
+.rel{border:1px solid rgba(242,163,58,.35);border-radius:14px;background:linear-gradient(160deg,rgba(242,163,58,.12),rgba(16,14,12,.9) 55%);padding:26px}
+.rel .tag{display:inline-flex;align-items:center;gap:8px;font:500 .74rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+.rel .tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.rel h3{font-size:1.9rem;margin:10px 0 4px}
+.rel .meta{font:500 .82rem var(--mono);color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:16px}
+.rel .cta{margin-top:0}
+.side{display:grid;gap:14px}
+.side .gcard p{color:var(--mute);font-size:.92rem;margin-top:6px}
+.side code{font:500 .82rem var(--mono);color:var(--bone);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:5px;padding:2px 6px;word-break:break-all}
+.req{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px;font-size:.92rem;color:#BEB2A0}
+.req li{display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:baseline}
+.req li::before{content:"✓";color:var(--teal);font-weight:700}
+/* faq */
+details{border-bottom:1px solid var(--line);padding:20px 0;max-width:820px}
+summary{cursor:pointer;font:600 1.25rem var(--disp);list-style:none;display:flex;justify-content:space-between;gap:16px;min-height:32px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--amber)}
+details[open] summary::after{content:"–"}
+details p{color:var(--mute);margin-top:10px;max-width:62ch}
+.faq{margin-top:34px}
+/* end + footer */
+.end{text-align:center;padding:clamp(90px,15vw,190px) 0;background:radial-gradient(60% 50% at 50% 100%,rgba(242,163,58,.18),transparent 70%)}
+.endl{height:clamp(84px,13vw,130px);width:auto;margin:0 auto 22px;display:block;filter:drop-shadow(0 0 40px rgba(242,163,58,.5))}
+.end h2{margin-inline:auto;font-size:clamp(2.4rem,7.4vw,6rem)}
+.end .cta{justify-content:center}
+.end .lede{margin-inline:auto}
+footer{border-top:1px solid var(--line);padding:34px 0 calc(110px + env(safe-area-inset-bottom,0px));color:var(--mute);font-size:.9rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:space-between;align-items:center}
+.fl{display:flex;gap:22px;flex-wrap:wrap}
+.fa{display:inline-flex;align-items:center;gap:8px;transition:color .2s}
+.fa:hover{color:var(--bone)}
+.fa .ic{width:17px;height:17px}
+.fl0{height:22px;width:auto;vertical-align:middle;margin-right:10px}
+/* mobile */
+.mbar{display:none}
+@media (max-width:860px){
+ .links,.slate{display:none}
+ .hero{min-height:88svh}
+ .four,.play,.dl,.cells{grid-template-columns:1fr}
+ .cells{grid-template-columns:repeat(2,1fr)}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .ui-main{grid-template-columns:1fr}.bin,.insp{display:none}.mon{min-height:210px}
+ .scn li{grid-template-columns:1fr auto}.scn li .tc{grid-column:1/-1}
+ .mbar{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:75;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(7,6,5,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+ .mbar .btn{flex:1;min-height:50px;padding:0 14px;font-size:.95rem}
 }
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
-  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden;
-  line-height:1.55;
+@media (max-width:700px){
+ /* A title card keeps a readable height instead of letting aspect-ratio dictate a width wider than the phone. */
+ .frame{aspect-ratio:auto;height:210px}
+ .logo{font-size:1rem}
+ .navcta .btn.g{display:none}
+ .board{overflow-x:auto}
+ .board table{font-size:.9rem}
+ .hero h1{font-size:clamp(2.6rem,13vw,4rem)}
+ .hl{height:46px}
+ .slate{display:none}
+ footer{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 }
-::selection{background:rgba(231,192,106,.28);color:#fff}
-a{color:inherit;text-decoration:none}
-img{max-width:100%;display:block}
-h1,h2,h3{margin:0;line-height:1.05;letter-spacing:-.02em;font-weight:800}
-p{margin:0}
-.wrap{max-width:var(--maxw);margin:0 auto;padding:0 26px}
-.serif{font-family:var(--serif)}
-.gold-text{
-  background:linear-gradient(115deg,#FBF3D2 0%,var(--gold) 30%,var(--gold2) 55%,var(--champ) 80%,#FBF3D2 100%);
-  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
-  animation:shimmer 8s linear infinite;
+@media (prefers-reduced-motion:reduce){
+ .grain,.mq div,.ring i,.btn.g .bi::after{animation:none}
+ .lb{transition:none}html{scroll-behavior:auto}.scene g{transition:none}
 }
-@keyframes shimmer{to{background-position:220% 0}}
-
-/* ---------- film grain + vignette + scanlines ---------- */
-.grain{position:fixed;inset:-50%;z-index:9998;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-  animation:grainMove .5s steps(3) infinite;}
-@keyframes grainMove{0%{transform:translate(0,0)}33%{transform:translate(-3%,2%)}66%{transform:translate(2%,-3%)}100%{transform:translate(0,0)}}
-.vignette{position:fixed;inset:0;z-index:9997;pointer-events:none;
-  background:radial-gradient(120% 90% at 50% 0%,transparent 55%,rgba(0,0,0,.55) 100%);
-  box-shadow:inset 0 0 220px rgba(0,0,0,.7);}
-.scan{position:fixed;inset:0;z-index:9996;pointer-events:none;opacity:.35;
-  background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);}
-
-/* ---------- cursor spotlight ---------- */
-.spot{position:fixed;left:0;top:0;width:520px;height:520px;border-radius:50%;z-index:1;pointer-events:none;
-  transform:translate(-50%,-50%);opacity:0;transition:opacity .4s;
-  background:radial-gradient(circle,rgba(231,192,106,.14),rgba(231,192,106,.05) 40%,transparent 65%);
-  mix-blend-mode:screen;will-change:transform;}
-body.has-cursor .spot{opacity:1}
-
-/* ---------- nav ---------- */
-.nav{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;gap:24px;
-  padding:14px 26px;transition:background .4s,backdrop-filter .4s,border-color .4s;
-  border-bottom:1px solid transparent;}
-.nav.scrolled{background:rgba(10,11,13,.72);backdrop-filter:blur(16px) saturate(140%);
-  -webkit-backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid var(--line2);}
-.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.01em;font-size:16px}
-.brand img{width:30px;height:30px;filter:drop-shadow(0 4px 14px rgba(231,192,106,.35))}
-.brand b{font-weight:800}
-.brand .thin{color:var(--muted);font-weight:500}
-.nav .links{display:flex;gap:22px;margin-left:auto;align-items:center}
-.nav .links a{font-size:13.5px;color:var(--muted);font-weight:600;letter-spacing:.01em;position:relative;padding:4px 0;transition:color .25s}
-.nav .links a::after{content:"";position:absolute;left:0;right:100%;bottom:-2px;height:1.5px;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:right .35s var(--ease)}
-.nav .links a:hover{color:var(--ink)}
-.nav .links a:hover::after{right:0}
-.nav .cta{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:11px;
-  background:linear-gradient(180deg,#F3DFA9,var(--gold) 60%,var(--gold2));color:#1a1405;font-weight:800;font-size:13px;
-  box-shadow:0 8px 24px -8px rgba(231,192,106,.7),inset 0 1px 0 rgba(255,255,255,.5);
-  transition:transform .25s var(--ease),box-shadow .25s;white-space:nowrap;}
-.nav .cta:hover{transform:translateY(-1px);box-shadow:0 12px 30px -8px rgba(231,192,106,.85),inset 0 1px 0 rgba(255,255,255,.6)}
-.progress{position:fixed;top:0;left:0;height:2px;width:0;z-index:1001;
-  background:linear-gradient(90deg,var(--gold2),var(--gold),var(--champ));box-shadow:0 0 12px rgba(231,192,106,.8)}
-
-/* ---------- buttons ---------- */
-.btn{display:inline-flex;align-items:center;gap:10px;border-radius:14px;padding:15px 26px;font-weight:800;font-size:15px;
-  border:1px solid var(--line);cursor:pointer;position:relative;overflow:hidden;transition:transform .3s var(--ease),box-shadow .3s,border-color .3s;background:transparent;color:var(--ink);}
-.btn-primary{background:linear-gradient(180deg,#F7E9BE,var(--gold) 55%,var(--gold2));color:#1a1405;border-color:transparent;
-  box-shadow:0 16px 40px -16px rgba(231,192,106,.9),inset 0 1px 0 rgba(255,255,255,.55);}
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 24px 50px -16px rgba(231,192,106,1),inset 0 1px 0 rgba(255,255,255,.6)}
-.btn-ghost{backdrop-filter:blur(8px);background:rgba(255,255,255,.03)}
-.btn-ghost:hover{transform:translateY(-2px);border-color:var(--line);box-shadow:0 16px 40px -18px rgba(0,0,0,.9)}
-.btn .ico{width:18px;height:18px}
-
-/* ---------- hero ---------- */
-.hero{position:relative;min-height:100svh;display:flex;align-items:center;padding:120px 0 70px;overflow:hidden}
-.hero .aurora{position:absolute;inset:-20%;z-index:0;pointer-events:none;
-  background:
-    radial-gradient(38% 44% at 22% 28%,rgba(231,192,106,.16),transparent 60%),
-    radial-gradient(34% 40% at 80% 24%,rgba(200,146,59,.14),transparent 60%),
-    radial-gradient(46% 52% at 62% 88%,rgba(120,90,40,.18),transparent 62%);
-  filter:blur(20px);animation:aurora 22s ease-in-out infinite alternate;}
-@keyframes aurora{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3%,-2%,0) scale(1.08)}100%{transform:translate3d(-2%,2%,0) scale(1.03)}}
-.grid-bg{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.5;
-  background-image:linear-gradient(rgba(231,192,106,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(231,192,106,.05) 1px,transparent 1px);
-  background-size:64px 64px;mask-image:radial-gradient(80% 70% at 50% 40%,#000 40%,transparent 85%);
-  -webkit-mask-image:radial-gradient(80% 70% at 50% 40%,#000 40%,transparent 85%);}
-.hero-inner{position:relative;z-index:2;max-width:var(--maxw);margin:0 auto;padding:0 26px;width:100%;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
-.rec{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);
-  background:rgba(231,192,106,.06);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--champ2)}
-.rec .dot{width:9px;height:9px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 12px #ff4d4d;animation:blink 1.1s steps(1) infinite}
-@keyframes blink{50%{opacity:.15}}
-.hero h1{font-size:clamp(42px,6.4vw,84px);margin:20px 0 0;font-weight:900;letter-spacing:-.035em}
-.hero h1 .l2{display:block}
-.hero .lead{margin-top:20px;font-size:clamp(15px,1.5vw,18.5px);color:#C9CDD2;max-width:34ch;line-height:1.6}
-.hero .bit{color:var(--muted)}
-.hero .actions{display:flex;gap:14px;margin-top:32px;flex-wrap:wrap}
-.hero .metaline{margin-top:26px;display:flex;gap:26px;flex-wrap:wrap;color:var(--muted);font-size:13px}
-.hero .metaline b{color:var(--ink)}
-.hero .metaline span{display:inline-flex;align-items:center;gap:7px}
-
-/* logo card on right */
-.showreel{position:relative;z-index:2;aspect-ratio:4/5;border-radius:24px;overflow:hidden;
-  border:1px solid var(--line);background:#0c0d10 var(--cover,none) center/cover no-repeat;box-shadow:var(--shadow);
-  transform:perspective(1000px) rotateY(-6deg) rotateX(3deg);transition:transform .6s var(--ease)}
-.showreel:hover{transform:perspective(1000px) rotateY(0) rotateX(0)}
-.showreel .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,11,13,.15),rgba(10,11,13,.85));}
-.showreel .tc{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;letter-spacing:.06em;color:var(--champ2);text-shadow:0 1px 6px #000}
-.showreel .play{position:absolute;inset:0;display:grid;place-items:center}
-.showreel .play button{width:84px;height:84px;border-radius:50%;border:1px solid rgba(255,255,255,.35);
-  background:rgba(10,11,13,.35);backdrop-filter:blur(6px);cursor:pointer;display:grid;place-items:center;
-  transition:transform .3s var(--ease),background .3s}
-.showreel .play button:hover{transform:scale(1.08);background:rgba(231,192,106,.25)}
-.showreel .play svg{width:26px;height:26px;fill:#fff;margin-left:4px}
-.showreel .cap{position:absolute;left:16px;bottom:16px;right:16px}
-.showreel .cap .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:800}
-.showreel .cap .t{font-family:var(--serif);font-size:22px;margin-top:4px}
-.hero .marqlabel{margin-top:14px;color:var(--muted2);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase}
-
-/* floating clapper particles */
-.floaty{position:absolute;z-index:1;color:var(--gold);opacity:.5;pointer-events:none;font-size:20px}
-@keyframes floatUp{0%{transform:translateY(20px) rotate(0);opacity:0}15%{opacity:.55}100%{transform:translateY(-140px) rotate(160deg);opacity:0}}
-
-/* ---------- marquee ---------- */
-.marquee{position:relative;z-index:2;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);
-  background:linear-gradient(180deg,rgba(231,192,106,.03),transparent);overflow:hidden;padding:16px 0}
-.marquee .track{display:flex;gap:44px;white-space:nowrap;width:max-content;animation:scrollx 34s linear infinite}
-.marquee:hover .track{animation-play-state:paused}
-.marquee .track span{font-size:15px;font-weight:700;letter-spacing:.02em;color:var(--muted);display:inline-flex;align-items:center;gap:44px}
-.marquee .track span::after{content:"◆";color:var(--gold2);font-size:9px;opacity:.7}
-@keyframes scrollx{to{transform:translateX(-50%)}}
-
-/* ---------- section shells ---------- */
-section{position:relative;z-index:2}
-.sec{padding:96px 0}
-.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:800;letter-spacing:.16em;
-  text-transform:uppercase;color:var(--gold);margin-bottom:16px}
-.eyebrow::before{content:"";width:26px;height:1.5px;background:linear-gradient(90deg,var(--gold),transparent)}
-.sec h2{font-size:clamp(30px,4vw,52px);font-weight:900;letter-spacing:-.03em}
-.sec h2 .dim{color:var(--muted2);font-weight:700}
-.sec .sublead{color:#B9BEC4;font-size:clamp(15px,1.4vw,18px);max-width:56ch;margin-top:18px;line-height:1.6}
-
-[data-reveal]{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
-[data-reveal].in{opacity:1;transform:none}
-[data-reveal][data-delay="1"]{transition-delay:.08s}
-[data-reveal][data-delay="2"]{transition-delay:.16s}
-[data-reveal][data-delay="3"]{transition-delay:.24s}
-[data-reveal][data-delay="4"]{transition-delay:.32s}
-/* ---------- why cards ---------- */
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
-.card{position:relative;border:1px solid var(--line2);border-radius:18px;padding:26px;background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.005));overflow:hidden;transform-style:preserve-3d;transition:border-color .3s,box-shadow .3s,transform .18s ease-out;will-change:transform}
-.card::after{content:"";position:absolute;inset:0;border-radius:18px;padding:1px;background:radial-gradient(220px 220px at var(--mx,50%) var(--my,50%),rgba(231,192,106,.55),transparent 60%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .3s;pointer-events:none}
-.card:hover::after{opacity:1}
-.card:hover{border-color:var(--line);box-shadow:0 24px 60px -30px rgba(0,0,0,.9)}
-.card .ci{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:rgba(231,192,106,.08);border:1px solid var(--line);color:var(--gold);margin-bottom:18px}
-.card .ci svg{width:22px;height:22px}
-.card h3{font-size:19px;font-weight:800}
-.card p{color:#AEB3B9;font-size:14px;margin-top:9px;line-height:1.6}
-.card ul{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:7px}
-.card li{font-size:13px;color:#C7CBD0;display:flex;gap:8px;align-items:flex-start}
-.card li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold2);margin-top:7px;flex:0 0 auto}
-.card .tag{position:absolute;top:18px;right:18px;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);border:1px solid var(--line);padding:3px 8px;border-radius:999px;background:rgba(231,192,106,.06)}
-.why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px}
-.mini{border:1px solid var(--line2);border-radius:16px;padding:22px;background:rgba(255,255,255,.015);transition:transform .3s var(--ease),border-color .3s}
-.mini:hover{transform:translateY(-4px);border-color:var(--line)}
-.mini .k{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
-.mini p{color:#B7BCC2;font-size:13.5px;line-height:1.6}
-
-/* ---------- timeline scrub ---------- */
-.tl-sec{min-height:230vh;padding:0}
-.tl-sticky{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center;padding:70px 0}
-.tl-card{position:relative;margin-top:34px;border:1px solid var(--line2);border-radius:18px;background:linear-gradient(180deg,#0e1013,#0a0b0d);box-shadow:var(--shadow);overflow:hidden}
-.tl-ruler{display:flex;height:26px;border-bottom:1px solid var(--line2);background:#0b0d10}
-.tl-ruler i{flex:1;border-right:1px solid rgba(255,255,255,.045);position:relative}
-.tl-ruler i::after{content:attr(data-t);position:absolute;left:6px;top:6px;font:9px ui-monospace,SFMono-Regular,monospace;color:var(--muted2)}
-.tl-rows{padding:10px 0}
-.tl-row{display:flex;align-items:center;gap:10px;padding:6px 12px}
-.tl-row .name{width:56px;font-size:10.5px;color:var(--muted);font-weight:800;letter-spacing:.06em;text-transform:uppercase;text-align:right}
-.tl-lane{position:relative;flex:1;height:34px;border-radius:7px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.04);overflow:hidden}
-.tl-clip{position:absolute;top:3px;bottom:3px;border-radius:5px;overflow:hidden;font-size:11px;display:flex;align-items:center;padding:0 9px;font-weight:700;white-space:nowrap}
-.tl-clip.video{background:repeating-linear-gradient(90deg,#20261a 0 26px,#15190f 26px 30px);color:#e9e3c8;border:1px solid rgba(231,192,106,.32)}
-.tl-clip.audio{background:#102019;color:#bdeed6;border:1px solid rgba(56,211,159,.25)}
-.tl-clip.title{background:linear-gradient(90deg,#3a2a12,#4a3416);color:#f6e7b8;border:1px solid rgba(231,192,106,.4);justify-content:center}
-.wave{display:flex;align-items:center;gap:1px;height:100%;padding:0 4px}
-.wave i{width:2px;background:linear-gradient(180deg,#4fe3ae,#1f8f6a);border-radius:1px;flex:0 0 auto}
-.tl-playhead{position:absolute;top:0;bottom:0;left:5%;width:2px;background:linear-gradient(180deg,var(--champ),var(--gold2));box-shadow:0 0 14px rgba(231,192,106,.9);z-index:5;pointer-events:none}
-.tl-playhead::before{content:"";position:absolute;top:0;left:-5px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid var(--champ)}
-.tl-tc{position:absolute;top:9px;left:10px;background:#0a0b0d;border:1px solid var(--line);color:var(--champ2);font:11px ui-monospace,SFMono-Regular,monospace;padding:2px 7px;border-radius:5px;white-space:nowrap}
-.tl-hint{text-align:center;color:var(--muted2);font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin-top:20px}
-
-/* ---------- pipeline stages ---------- */
-.stages{margin-top:40px;display:grid;gap:10px}
-.stage{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:15px 18px;border:1px solid var(--line2);border-radius:14px;background:rgba(255,255,255,.015);transition:border-color .3s,background .3s,transform .3s var(--ease)}
-.stage:hover{border-color:var(--line);background:rgba(231,192,106,.04);transform:translateX(4px)}
-.stage .n{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font:800 13px ui-monospace,monospace;color:var(--gold);border:1px solid var(--line);background:rgba(231,192,106,.06)}
-.stage .st{font-weight:700;font-size:15px}
-.stage .sd{color:var(--muted2);font-size:12.5px;margin-top:2px}
-.pill{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 11px;border-radius:999px;white-space:nowrap}
-.pill.ship{color:#0a1a13;background:linear-gradient(180deg,#5fe3b4,#38d39f);box-shadow:0 6px 18px -8px rgba(56,211,159,.7)}
-.pill.wip{color:#241a05;background:linear-gradient(180deg,#f6e7b8,var(--gold))}
-.pill.plan{color:#C9CDD2;background:rgba(255,255,255,.06);border:1px solid var(--line2)}
-
-/* ---------- bengali ---------- */
-.bn-wrap{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;margin-top:20px}
-.bn-stage{display:grid;place-items:center;border:1px solid var(--line);border-radius:24px;background:radial-gradient(120% 120% at 50% 0%,rgba(231,192,106,.1),transparent 60%),#0b0c0f;aspect-ratio:1/1;position:relative;overflow:hidden}
-.bn-glyph{font-size:clamp(80px,15vw,180px);line-height:1;font-weight:800;background:linear-gradient(120deg,#FBF3D2,var(--gold),var(--gold2),var(--champ));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 10px 40px rgba(231,192,106,.25))}
-.bn-grid{position:absolute;inset:0;opacity:.4;background-image:linear-gradient(rgba(231,192,106,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(231,192,106,.06) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(circle at 50% 50%,#000,transparent 75%)}
-.bn-fams{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-.bn-fams span{font-size:12px;color:var(--muted);border:1px solid var(--line2);padding:4px 10px;border-radius:999px}
-
-/* ---------- stats ---------- */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:44px}
-.stat{border:1px solid var(--line2);border-radius:16px;padding:24px;background:linear-gradient(180deg,rgba(255,255,255,.02),transparent)}
-.stat .num{font-size:clamp(30px,4vw,46px);font-weight:900;letter-spacing:-.03em;background:linear-gradient(120deg,#FBF3D2,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.stat .unit{font-size:18px;color:var(--gold)}
-.stat .lbl{color:var(--muted);font-size:13px;margin-top:6px}
-
-/* ---------- download ---------- */
-.dl-sec{padding:96px 0}
-.dl{border:1px solid var(--line);border-radius:26px;padding:clamp(30px,5vw,64px);position:relative;overflow:hidden;background:radial-gradient(120% 140% at 80% 0%,rgba(231,192,106,.12),transparent 55%),linear-gradient(180deg,#0f1115,#0a0b0d);text-align:center}
-.dl h2{font-size:clamp(30px,4.4vw,56px)}
-.dl p.sublead{margin-left:auto;margin-right:auto;text-align:center}
-.dl .actions{display:flex;gap:14px;justify-content:center;margin-top:30px;flex-wrap:wrap}
-.dl .req{margin-top:30px;display:flex;gap:22px;justify-content:center;flex-wrap:wrap;color:var(--muted);font-size:13px}
-.dl .req span{display:inline-flex;align-items:center;gap:7px}
-.dl .req svg{width:15px;height:15px;color:var(--ok)}
-.dl .edition{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:22px;font-size:12.5px;color:var(--muted2)}
-.dl .edition code{background:rgba(255,255,255,.06);padding:3px 8px;border-radius:7px;color:var(--champ2);font-size:12px}
-
-/* ---------- footer ---------- */
-.foot{border-top:1px solid var(--line2);padding:44px 0 60px;position:relative;z-index:2;background:linear-gradient(180deg,transparent,rgba(0,0,0,.4))}
-.foot .wrap{display:flex;flex-direction:column;gap:26px}
-.foot-top{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
-.foot-links{display:flex;gap:22px;flex-wrap:wrap}
-.foot-links a{color:var(--muted);font-size:13.5px;font-weight:600;transition:color .2s}
-.foot-links a:hover{color:var(--gold)}
-.foot-bottom{display:flex;justify-content:space-between;gap:16px;color:var(--muted2);font-size:12.5px;flex-wrap:wrap;border-top:1px solid var(--line2);padding-top:20px}
-.foot-bottom b{color:var(--muted)}
-
-/* ---------- lightbox + toast ---------- */
-.lightbox{position:fixed;inset:0;z-index:9999;display:none;place-items:center;background:rgba(5,6,8,.9);backdrop-filter:blur(10px);padding:40px}
-.lightbox.open{display:grid}
-.lb-inner{max-width:min(1100px,92vw);border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);animation:pop .4s var(--ease)}
-.lb-inner img{max-height:86vh;width:auto;object-fit:contain}
-@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
-.lb-close{position:absolute;top:22px;right:26px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font-size:16px;cursor:pointer}
-.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,30px);background:linear-gradient(180deg,#F6E7B8,var(--gold));color:#1a1405;font-weight:800;padding:12px 20px;border-radius:12px;box-shadow:0 20px 50px -16px rgba(231,192,106,.9);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:10000}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-
-/* ---------- responsive ---------- */
-@media(max-width:960px){
- .hero-inner{grid-template-columns:1fr;gap:34px}
- .showreel{max-width:420px;margin:0 auto;width:100%}
- .cards{grid-template-columns:1fr 1fr}
- .why-grid{grid-template-columns:1fr 1fr}
- .stats{grid-template-columns:1fr 1fr}
- .bn-wrap{grid-template-columns:1fr;gap:28px}
- .nav .links a:not(.cta){display:none}
-}
-@media(max-width:600px){
- .cards,.why-grid{grid-template-columns:1fr}
- .sec,.dl-sec{padding:70px 0}
- .wrap{padding:0 18px}
- .hero{padding-top:100px}
-}
-@media(prefers-reduced-motion:reduce){
- *{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important;scroll-behavior:auto!important}
- .grain,.scan,.aurora,#floaties{display:none}
-}
-
-/* ============ CONTRAST FIXES ============ */
-.nav{padding-right:30px}
-.nav .links{align-items:center}
-.nav .links>a{display:inline-flex;align-items:center}
-.nav .links a.cta{color:#20160a!important;-webkit-text-fill-color:#20160a;font-weight:800;font-size:13.5px;letter-spacing:.01em;line-height:1;padding:11px 20px;border-radius:999px;gap:8px;position:relative;overflow:hidden;background:linear-gradient(180deg,#FFF4D2 0%,#F3D586 46%,#E3B65E 80%,#D6A64A 100%);border:1px solid rgba(255,246,222,.85);box-shadow:0 10px 24px -12px rgba(231,192,106,.95),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 6px rgba(120,80,20,.22)}
-.nav .links a.cta::before{content:"";position:absolute;top:0;left:-60%;width:45%;height:100%;background:linear-gradient(110deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);transition:left .6s var(--ease);pointer-events:none}
-.nav .links a.cta:hover::before{left:140%}
-.nav .links a.cta:hover{color:#20160a!important;transform:translateY(-1px);box-shadow:0 14px 30px -12px rgba(231,192,106,1),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -2px 6px rgba(120,80,20,.22)}
-.nav .links a.cta::after{display:none}
-.nav .links a.cta .ico{width:16px;height:16px}
-.showreel .veil{background:linear-gradient(180deg,rgba(8,9,11,.62),rgba(8,9,11,.5) 42%,rgba(8,9,11,.92))}
-.showreel .tc{color:#F6E7B8;text-shadow:0 1px 8px #000,0 0 2px #000}
-.showreel .cap .k{text-shadow:0 1px 8px #000}
-.foot-bottom{color:#CBD1D7;font-size:13px}
-.foot-bottom b{color:var(--champ2)}
-.foot-links a{color:#C6CBD1}
-.dl .edition{color:#A9AFB6}
-.card p{color:#BFC4CA}
-.mini p{color:#C2C7CD}
-.sublead{color:#C8CDD3}
-
-/* ============ CINEMATIC PRELOADER ============ */
-.preload{position:fixed;inset:0;z-index:20000;background:radial-gradient(circle at 50% 45%,#0b0d10,#040506 70%);display:grid;place-items:center;transition:opacity .7s ease,visibility .7s;color:#F6E7B8}
-.preload.gone{opacity:0;visibility:hidden}
-.leader{position:relative;width:230px;height:230px;border-radius:50%;border:2px solid rgba(231,192,106,.35);display:grid;place-items:center;overflow:hidden;box-shadow:0 0 90px rgba(231,192,106,.22),inset 0 0 60px rgba(0,0,0,.8)}
-.leader::before{content:"";position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 68%,rgba(231,192,106,.55) 84%,#F6E7B8 93%,transparent 100%);animation:dahlspin 1.1s linear infinite}
-.leader::after{content:"";position:absolute;inset:16px;border-radius:50%;background:#050607;border:1px solid rgba(231,192,106,.22)}
-.leader .num{position:relative;z-index:2;font-size:100px;font-weight:900;font-variant-numeric:tabular-nums;color:#F6E7B8;text-shadow:0 0 34px rgba(231,192,106,.7)}
-@keyframes dahlspin{to{transform:rotate(360deg)}}
-.preload-sub{position:absolute;bottom:15%;font-size:12px;letter-spacing:.42em;color:rgba(246,231,184,.72)}
-.preload .skip{position:absolute;bottom:8%;background:transparent;border:1px solid rgba(246,231,184,.3);color:#F6E7B8;padding:8px 16px;border-radius:10px;font-weight:700;cursor:pointer;font-size:12px;letter-spacing:.08em}
-.preload .skip:hover{background:rgba(246,231,184,.1)}
-
-/* ============ LETTERBOX BARS ============ */
-.letterbox{position:fixed;left:0;right:0;height:14vh;background:#040506;z-index:1500;transition:transform 1s var(--ease);pointer-events:none}
-.letterbox.top{top:0}
-.letterbox.bottom{bottom:0}
-body.intro-done .letterbox.top{transform:translateY(-100%)}
-body.intro-done .letterbox.bottom{transform:translateY(100%)}
-
-/* ============ FILM DUST CANVAS ============ */
-#dust{position:fixed;inset:0;z-index:900;pointer-events:none;opacity:.55;mix-blend-mode:screen}
-
-/* ============ CUSTOM CURSOR RING ============ */
-.ring{position:fixed;left:0;top:0;width:26px;height:26px;border:1.5px solid rgba(231,192,106,.9);border-radius:50%;transform:translate(-50%,-50%);z-index:10001;pointer-events:none;display:none;transition:width .2s var(--ease),height .2s var(--ease),border-color .2s,background .2s;mix-blend-mode:difference}
-body.has-ring .ring{display:block}
-.ring.big{width:58px;height:58px;border-color:#F6E7B8;background:rgba(231,192,106,.14)}
-
-/* ============ HERO VIDEO + REVEAL ============ */
-.reel-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:.92}
-.showreel .veil{z-index:1}
-.showreel .tc,.showreel .play,.showreel .cap{z-index:3}
-.hero h1 span{display:block;transform:translateY(28px);opacity:0;transition:transform .95s var(--ease),opacity .95s var(--ease)}
-body.intro-done .hero h1 .gold-text{transform:none;opacity:1;transition-delay:.18s}
-body.intro-done .hero h1 .l2{transform:none;opacity:1;transition-delay:.34s}
-.hero-copy .rec,.hero-copy .lead,.hero-copy .actions,.hero-copy .metaline{opacity:0;transform:translateY(20px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
-body.intro-done .hero-copy .rec{opacity:1;transform:none;transition-delay:.5s}
-body.intro-done .hero-copy .lead{opacity:1;transform:none;transition-delay:.6s}
-body.intro-done .hero-copy .actions{opacity:1;transform:none;transition-delay:.7s}
-body.intro-done .hero-copy .metaline{opacity:1;transform:none;transition-delay:.8s}
-body.intro-done .showreel{animation:dolly 1.1s var(--ease) both;animation-delay:.4s}
-@keyframes dolly{from{opacity:0;transform:perspective(1000px) rotateY(-12deg) rotateX(6deg) scale(.94)}to{opacity:1}}
-.glitch{animation:glitchfx .36s steps(2) 1}
-@keyframes glitchfx{0%{text-shadow:0 0 0 transparent}25%{text-shadow:2px 0 #ff2d55,-2px 0 #00e5ff}50%{text-shadow:-2px 0 #ff2d55,2px 0 #00e5ff}75%{text-shadow:1px 0 #00e5ff,-1px 0 #ff2d55}100%{text-shadow:0 0 0 transparent}}
-
-/* lightbox video */
-.lb-inner video{max-height:86vh;max-width:92vw;width:auto;display:block;background:#000;border-radius:12px}
-@media(prefers-reduced-motion:reduce){.preload,.letterbox,#dust,.ring{display:none!important}}
-/* ---------- video gallery ---------- */
-.vidgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:40px}
-.vidcard{position:relative;display:block;height:330px;border-radius:18px;overflow:hidden;border:1px solid var(--line2);cursor:pointer;background:#000;padding:0;transition:transform .4s var(--ease),box-shadow .4s,border-color .4s}
-.vidcard video{width:100%;height:100%;object-fit:cover;opacity:.82;transition:transform .6s var(--ease),opacity .4s}
-.vidcard:hover{border-color:var(--line);box-shadow:0 30px 70px -30px rgba(0,0,0,.9)}
-.vidcard:hover video{transform:scale(1.06);opacity:1}
-.vidcard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,9,11,.15),rgba(8,9,11,.82));pointer-events:none}
-.vplay{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(10,11,13,.4);backdrop-filter:blur(6px);display:grid;place-items:center;color:#fff;font-size:16px;z-index:3;transition:transform .3s,background .3s}
-.vidcard:hover .vplay{transform:scale(1.12);background:rgba(231,192,106,.32)}
-.vmeta{position:absolute;left:16px;bottom:14px;z-index:3;text-align:left}
-.vmeta b{display:block;font-size:17px;color:#fff}
-.vmeta i{display:block;font-style:normal;color:var(--gold);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;margin-top:3px}
-.vrec{position:absolute;top:12px;left:14px;z-index:3;font-size:11px;font-weight:800;letter-spacing:.1em;color:#ff6b6b;font-family:ui-monospace,monospace;text-shadow:0 1px 6px #000}
-@media(max-width:760px){.vidgrid{grid-template-columns:1fr}.vidcard{height:240px}}
-/* ============ SECTION CUT TRANSITIONS ============ */
-.cut-overlay{position:fixed;inset:0;z-index:9960;pointer-events:none;overflow:hidden;opacity:0}
-.cut-overlay.active{opacity:1}
-.cut-slices{position:absolute;inset:0;display:flex}
-.cut-slices .s{flex:1 1 0;position:relative;background:linear-gradient(180deg,#0a0b0d,#120f08 55%,#0a0b0d);transform:translateY(100%);will-change:transform}
-.cut-slices .s.up{transform:translateY(100%)}
-.cut-slices .s.down{transform:translateY(-100%)}
-.cut-slices .s::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.95;box-shadow:0 0 14px rgba(231,192,106,.8)}
-.cut-slices .s.down::after{top:auto;bottom:0}
-.cut-overlay.fx-slice .s.up{animation:sliceUp .7s cubic-bezier(.76,0,.24,1) both}
-.cut-overlay.fx-slice .s.down{animation:sliceDown .7s cubic-bezier(.76,0,.24,1) both}
-@keyframes sliceUp{0%{transform:translateY(100%)}42%{transform:translateY(0)}100%{transform:translateY(-100%)}}
-@keyframes sliceDown{0%{transform:translateY(-100%)}42%{transform:translateY(0)}100%{transform:translateY(100%)}}
-.cut-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,rgba(246,231,184,.95),rgba(231,192,106,.28) 38%,transparent 68%);opacity:0}
-.cut-overlay.fx-flash .cut-flash{animation:cutflash .55s ease-out}
-@keyframes cutflash{0%{opacity:0}16%{opacity:.9}100%{opacity:0}}
-.glass{position:fixed;inset:0;z-index:9961;pointer-events:none;opacity:0;transition:opacity .12s}
-.glass.play{opacity:1}
-.glass-flash{position:absolute;inset:0;background:radial-gradient(circle at var(--gx,50%) var(--gy,45%),rgba(255,255,255,.95),rgba(205,228,255,.3) 26%,transparent 58%);opacity:0}
-.glass.play .glass-flash{animation:glassFlash .42s ease-out}
-@keyframes glassFlash{0%{opacity:0}12%{opacity:.95}100%{opacity:0}}
-.glass-shards{position:absolute;inset:0;overflow:hidden}
-.glass-shards .shard{position:absolute;opacity:0;background:linear-gradient(135deg,rgba(255,255,255,.45),rgba(160,200,255,.12));box-shadow:0 0 10px rgba(220,235,255,.5);will-change:transform,opacity}
-#app.shake{animation:shake .36s}
-@keyframes shake{0%,100%{transform:none}18%{transform:translate(-3px,2px)}36%{transform:translate(3px,-2px)}54%{transform:translate(-2px,-2px)}72%{transform:translate(2px,2px)}}
-@media(prefers-reduced-motion:reduce){.cut-overlay,.crack{display:none!important}}
-/* ============ POLYGLOT ============ */
-.poly{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;margin-top:36px}
-.poly-stage{position:relative;border:1px solid var(--line);border-radius:24px;background:radial-gradient(120% 120% at 50% 0%,rgba(231,192,106,.12),transparent 60%),#0b0c0f;min-height:320px;display:grid;place-content:center;overflow:hidden;text-align:center;padding:34px 24px}
-.poly-glow{position:absolute;inset:-30%;background:radial-gradient(circle at 50% 55%,rgba(231,192,106,.2),transparent 55%);animation:aurora 12s ease-in-out infinite alternate;pointer-events:none}
-.poly-word{position:relative;z-index:2;font-size:clamp(52px,8.5vw,112px);line-height:1.15;font-weight:800;min-height:1.2em;background:linear-gradient(115deg,#FBF3D2,var(--gold),var(--gold2),var(--champ));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 12px 40px rgba(231,192,106,.25))}
-.poly-word.swap{animation:wordSwap .55s var(--ease)}
-@keyframes wordSwap{0%{opacity:.15;transform:translateY(16px) scale(.95);filter:blur(9px)}100%{opacity:1;transform:none;filter:blur(0)}}
-.poly-lang{position:relative;z-index:2;margin-top:16px;color:var(--gold);font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
-.poly-meaning{position:relative;z-index:2;margin-top:6px;color:var(--muted);font-size:13px;font-style:italic}
-.poly-meta h3{font-size:20px}
-.poly-meta p{color:#C2C7CD;margin-top:8px;font-size:14px;line-height:1.6}
-.poly-langs{display:grid;gap:10px;margin-top:16px}
-.poly-langs .row{display:flex;justify-content:space-between;gap:12px;border:1px solid var(--line2);border-radius:12px;padding:10px 14px;font-size:14px}
-.poly-langs .row b{color:var(--ink);font-weight:800}
-.poly-langs .row span{color:var(--muted)}
-.wordribbon{position:relative;margin-top:38px;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);overflow:hidden;padding:16px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.wordribbon .wtrack{display:flex;gap:40px;width:max-content;white-space:nowrap;align-items:center;animation:scrollx 32s linear infinite}
-.wordribbon:hover .wtrack{animation-play-state:paused}
-.wordribbon .w{font-size:26px;font-weight:800;background:linear-gradient(120deg,#FBF3D2,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;opacity:.85;transition:opacity .3s,transform .3s var(--ease)}
-.wordribbon .w:hover{opacity:1;transform:translateY(-4px) rotate(-2deg)}
-@media(max-width:880px){.poly{grid-template-columns:1fr;gap:24px}}
-/* ============ LIGHT THEME ============ */
-[data-theme="light"]{
-  --bg:#F3EEE3; --bg2:#EAE3D4; --panel:#FBF7EF; --panel2:#F0E9DA;
-  --ink:#241E14; --muted:#6E6558; --muted2:#8A8172;
-  --gold:#8A5E14; --gold2:#B07E2C; --champ:#3A2E12; --champ2:#4A3A16;
-  --line:rgba(120,90,30,.30); --line2:rgba(30,20,10,.14);
-  --shadow:0 30px 80px -40px rgba(60,40,10,.45);
-}
-body{transition:background-color .35s ease,color .35s ease}
-[data-theme="light"] .gold-text,[data-theme="light"] .stat .num,[data-theme="light"] .poly-word,[data-theme="light"] .bn-glyph,[data-theme="light"] .wordribbon .w{background:linear-gradient(115deg,#6B4E10,#8A5E14 40%,#B07E2C 72%,#6B4E10);-webkit-background-clip:text;background-clip:text;color:transparent}
-[data-theme="light"] .nav.scrolled{background:rgba(244,238,227,.82)}
-[data-theme="light"] .marquee{background:linear-gradient(180deg,rgba(138,94,20,.06),transparent)}
-[data-theme="light"] .card{background:linear-gradient(180deg,#fffdf8,#f6efe1);border-color:var(--line2)}
-[data-theme="light"] .card p{color:#5C5446}
-[data-theme="light"] .card li{color:#4C4436}
-[data-theme="light"] .card .ci{background:rgba(138,94,20,.1)}
-[data-theme="light"] .mini{background:#fbf7ef;border-color:var(--line2)}
-[data-theme="light"] .mini p{color:#5C5446}
-[data-theme="light"] .stat{background:linear-gradient(180deg,#fffdf8,transparent)}
-[data-theme="light"] .stage{background:#fbf7ef}
-[data-theme="light"] .poly-stage{background:radial-gradient(120% 120% at 50% 0%,rgba(138,94,20,.12),transparent 60%),#fbf7ef}
-[data-theme="light"] .poly-meta p{color:#5C5446}
-[data-theme="light"] .poly-langs .row{background:#fbf7ef}
-[data-theme="light"] .poly-langs .row span{color:#7a7266}
-[data-theme="light"] .bn-stage{background:radial-gradient(120% 120% at 50% 0%,rgba(138,94,20,.12),transparent 60%),#fbf7ef}
-[data-theme="light"] .dl{background:radial-gradient(120% 140% at 80% 0%,rgba(138,94,20,.14),transparent 55%),linear-gradient(180deg,#fffdf8,#f4ede0)}
-[data-theme="light"] .foot{background:linear-gradient(180deg,transparent,rgba(120,90,40,.05))}
-[data-theme="light"] .cut-slices .s{background:linear-gradient(180deg,#f3eee3,#e7dfce 55%,#f3eee3)}
-[data-theme="light"] .sublead{color:#4C4436}
-[data-theme="light"] .hero .lead{color:#3E3A31}
-[data-theme="light"] .hero .bit{color:#6E6558}
-[data-theme="light"] .hero .metaline{color:#5C5446}
-[data-theme="light"] .rec{color:#6B4E10;background:rgba(138,94,20,.08)}
-[data-theme="light"] .foot-bottom{color:#5C5446}
-[data-theme="light"] .foot-links a{color:#5C5446}
-[data-theme="light"] .foot-bottom b{color:#2b2417}
-[data-theme="light"] .dl .edition{color:#6E6558}
-[data-theme="light"] .vmeta b{color:#1E1A12}
-
-/* ============ THEME TOGGLE ============ */
-.themebtn{display:inline-flex;align-items:center;background:transparent;border:0;cursor:pointer;padding:0;margin:0 4px 0 6px}
-.tt-track{position:relative;width:64px;height:32px;border-radius:999px;border:1px solid var(--line);overflow:hidden;display:flex;align-items:center;padding:3px;transition:background .5s ease,box-shadow .5s ease;background:radial-gradient(120% 140% at 20% 8%,rgba(255,255,255,.32),transparent 46%),linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.02));backdrop-filter:blur(8px);box-shadow:inset 0 1px 2px rgba(255,255,255,.35),inset 0 -8px 16px rgba(0,0,0,.28),0 8px 18px -8px rgba(0,0,0,.55)}
-.tt-track::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 78% 28%,rgba(255,255,255,.95) 0 1px,transparent 2px),radial-gradient(circle at 88% 62%,rgba(255,255,255,.7) 0 1px,transparent 2px),radial-gradient(circle at 66% 74%,rgba(255,255,255,.55) 0 1px,transparent 2px);opacity:.9;transition:opacity .5s}
-[data-theme="light"] .tt-track{background:radial-gradient(120% 140% at 20% 8%,rgba(255,255,255,.8),transparent 46%),linear-gradient(180deg,rgba(255,255,255,.6),rgba(231,215,175,.35));box-shadow:inset 0 1px 2px rgba(255,255,255,.9),inset 0 -8px 16px rgba(140,110,50,.18),0 8px 18px -10px rgba(90,65,20,.5)}
-[data-theme="light"] .tt-track::before{opacity:0}
-.tt-knob{position:relative;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;transform:translateX(0);transition:transform .55s cubic-bezier(.6,-0.28,.26,1.35),background .5s,box-shadow .5s;background:radial-gradient(120% 120% at 30% 20%,rgba(255,255,255,.95),rgba(255,255,255,0) 46%),linear-gradient(160deg,#F8EDC4,#E7C06A 55%,#B98A2E);box-shadow:0 6px 14px -4px rgba(0,0,0,.6),inset 0 1px 2px rgba(255,255,255,.95),inset 0 -4px 8px rgba(120,80,10,.5)}
-[data-theme="light"] .tt-knob{transform:translateX(32px);background:radial-gradient(120% 120% at 30% 20%,#fff,rgba(255,255,255,0) 46%),linear-gradient(160deg,#FFFDF4,#F3E6C2 55%,#D9C48A);box-shadow:0 6px 14px -4px rgba(90,65,20,.5),inset 0 1px 2px #fff,inset 0 -4px 8px rgba(150,120,50,.35)}
-.tt-knob svg{width:14px;height:14px;color:#3a2a06;transition:transform .55s}
-[data-theme="light"] .tt-knob svg{transform:rotate(90deg)}
-.theme-wipe{position:fixed;inset:0;z-index:15000;pointer-events:none;background:var(--wipe-bg,#0A0B0D);clip-path:circle(0px at 90% 40px);opacity:0}
-
-/* ============ MOBILE MENU ============ */
-.menu-btn{display:none;background:transparent;border:0;cursor:pointer;width:42px;height:42px;align-items:center;justify-content:center;flex-direction:column;gap:6px;margin-left:6px}
-.menu-btn i{display:block;width:22px;height:2px;background:var(--ink);border-radius:2px;transition:transform .35s var(--ease),opacity .3s}
-.menu-btn.open i:nth-child(1){transform:translateY(8px) rotate(45deg)}
-.menu-btn.open i:nth-child(2){opacity:0}
-.menu-btn.open i:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
-@media(max-width:960px){.menu-btn{display:inline-flex}}
-.mobile-menu{position:fixed;inset:0;z-index:1400;background:rgba(10,11,13,.97);backdrop-filter:blur(12px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
-[data-theme="light"] .mobile-menu{background:rgba(243,238,227,.98)}
-.mobile-menu.open{opacity:1;visibility:visible}
-.mobile-menu a{font-size:26px;font-weight:800;color:var(--ink);opacity:0;transform:translateY(18px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
-.mobile-menu.open a{opacity:1;transform:none}
-.mobile-menu.open a:nth-child(1){transition-delay:.04s}
-.mobile-menu.open a:nth-child(2){transition-delay:.08s}
-.mobile-menu.open a:nth-child(3){transition-delay:.12s}
-.mobile-menu.open a:nth-child(4){transition-delay:.16s}
-.mobile-menu.open a:nth-child(5){transition-delay:.2s}
-.mobile-menu.open a:nth-child(6){transition-delay:.24s}
-.mobile-menu.open a:nth-child(7){transition-delay:.28s}
-.mobile-menu.open a:nth-child(8){transition-delay:.32s}
-
-/* ============ BUTTON RIPPLE ============ */
-.ripple{position:fixed;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) scale(0);background:radial-gradient(circle,rgba(231,192,106,.55),rgba(231,192,106,0) 70%);z-index:10001;animation:rippleGo .6s ease-out forwards}
-@keyframes rippleGo{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
-
-/* ============ TOYS: GLASSBOX + APPLE KEYBOARD ============ */
-.toys{display:grid;grid-template-columns:1fr 1.1fr;gap:24px;margin-top:34px;align-items:stretch}
-.toycard{position:relative;border:1px solid var(--line2);border-radius:22px;padding:26px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.03),transparent);display:grid;place-items:center;min-height:300px}
-[data-theme="light"] .toycard{background:linear-gradient(180deg,#fffdf8,#f4ede0)}
-.toycard .toylabel{position:absolute;top:14px;left:16px;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-.glassbox{width:100%;height:230px;perspective:820px;display:grid;place-items:center}
-.gcube{position:relative;width:118px;height:118px;transform-style:preserve-3d;animation:gc 16s linear infinite;filter:drop-shadow(0 24px 30px rgba(0,0,0,.45))}
-.gcube .f{position:absolute;inset:0;border:1px solid rgba(255,255,255,.55);border-radius:10px;background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(150,200,255,.06) 55%,rgba(255,255,255,.14));backdrop-filter:blur(1px);box-shadow:inset 0 0 26px rgba(255,255,255,.22),inset 0 1px 2px rgba(255,255,255,.7)}
-.gcube .f1{transform:translateZ(59px)}
-.gcube .f2{transform:rotateY(90deg) translateZ(59px)}
-.gcube .f3{transform:rotateY(180deg) translateZ(59px)}
-.gcube .f4{transform:rotateY(-90deg) translateZ(59px)}
-.gcube .f5{transform:rotateX(90deg) translateZ(59px)}
-.gcube .f6{transform:rotateX(-90deg) translateZ(59px)}
-[data-theme="light"] .gcube .f{border-color:rgba(120,90,30,.4);background:linear-gradient(135deg,rgba(255,255,255,.6),rgba(180,150,90,.12) 55%,rgba(255,255,255,.45))}
-@keyframes gc{0%{transform:rotateX(-20deg) rotateY(0)}100%{transform:rotateX(-20deg) rotateY(360deg)}}
-.keyboardzone{display:grid;place-content:center;gap:16px;width:100%}
-.kbhint{font-size:12.5px;color:var(--muted);text-align:center;letter-spacing:.02em}
-.kbd{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;perspective:500px;max-width:360px;margin:0 auto}
-.key{width:34px;height:36px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#3a2e18;background:linear-gradient(180deg,#fdfbf3,#e9dfca);box-shadow:0 2px 0 rgba(150,120,60,.75),0 7px 10px -5px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,255,255,.95);transition:transform .07s ease,box-shadow .07s ease,background .15s}
-.key.space{width:170px;height:30px;font-size:10px;letter-spacing:.2em;color:#8a7a58}
-.key.down{transform:translateY(3px) scale(.97);box-shadow:0 0 0 rgba(0,0,0,0),inset 0 2px 7px rgba(90,70,30,.35);background:linear-gradient(180deg,#efe4c9,#dccdaa)}
-[data-theme="light"] .key{background:linear-gradient(180deg,#fff,#e7dcc5)}
-@media(max-width:760px){.toys{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-  <noscript><style>.preload,.letterbox,#dust,.ring{display:none!important}</style></noscript>
-  <div class="preload" id="preload" aria-hidden="true">
-    <div class="leader"><div class="num" id="leaderNum">3</div></div>
-    <div class="preload-sub">MAYAN REEL STUDIO</div>
-    <button class="skip" id="skipIntro" type="button">Skip ▸</button>
+<div class="grain" aria-hidden="true"></div>
+<div class="leader" id="leader" role="status" aria-label="Starting"><img class="lg" src="assets/wordmark.webp" alt=""><div class="ring"><i></i><b id="cd">3</b></div><div class="lt">MAYAN REEL STUDIO</div><button class="btn g sm" id="skip" type="button"><span class="bi"><span>Skip</span></span></button></div>
+<div class="toast" id="toast" role="status">Rolling! 🎬</div>
+<div class="lb t" aria-hidden="true"><span>MAYAN REEL STUDIO</span></div>
+<div class="lb b" aria-hidden="true"><span>ROLLING</span></div>
+<nav class="top" id="nav"><div class="wrap">
+ <a class="logo" href="#top"><img src="assets/wordmark.webp" alt="" width="40" height="32">Mayan Reel Studio</a>
+ <div class="links"><a href="#editor">Editor</a><a href="#features">Features</a><a href="#map">Map</a><a href="#bangla">বাংলা</a><a href="#reels">Reels</a><a href="#schedule">Schedule</a><a href="#faq">FAQ</a></div>
+ <div class="navcta">
+  <a class="btn g sm" href="https://github.com/bugsfreeweb/MayanReelStudio" target="_blank" rel="noopener" aria-label="Source on GitHub"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 00-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 015.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.8.56A11.5 11.5 0 0012 .5z"/></svg><span>Source</span></a>
+  <a class="btn a sm" href="#download"><span class="bi"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8.2" height="8.2" rx="1.2"/><rect x="12.8" y="3" width="8.2" height="8.2" rx="1.2"/><rect x="3" y="12.8" width="8.2" height="8.2" rx="1.2"/><rect x="12.8" y="12.8" width="8.2" height="8.2" rx="1.2"/></svg></span><span>Download</span></a>
+ </div>
+</div></nav>
+
+<main id="top">
+<section class="hero">
+ <div class="scene" aria-hidden="true">
+  <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+   <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06222A"/><stop offset=".5" stop-color="#14575A"/><stop offset=".78" stop-color="#D98A3A"/><stop offset="1" stop-color="#F6B659"/></linearGradient>
+    <radialGradient id="sun"><stop offset="0" stop-color="#FFE9B0"/><stop offset=".25" stop-color="#F6B659" stop-opacity=".9"/><stop offset="1" stop-color="#F6B659" stop-opacity="0"/></radialGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6B659" stop-opacity="0"/><stop offset="1" stop-color="#F6B659" stop-opacity=".22"/></linearGradient>
+   </defs>
+   <rect width="1200" height="700" fill="url(#sky)"/>
+   <g style="--k:.4"><circle cx="760" cy="420" r="300" fill="url(#sun)"/><circle cx="760" cy="420" r="46" fill="#FFF1CF"/></g>
+   <g style="--k:.7"><rect y="470" width="1200" height="120" fill="url(#mist)"/></g>
+   <g style="--k:1" fill="#0B1A1C"><polygon points="0,560 140,500 260,545 420,470 560,540 700,490 900,550 1060,480 1200,540 1200,700 0,700"/></g>
+   <g style="--k:1.8" fill="#080F10"><polygon points="330,610 330,560 380,560 380,520 430,520 430,480 480,480 480,440 530,440 530,400 575,400 575,360 625,360 625,400 670,400 670,440 720,440 720,480 770,480 770,520 820,520 820,560 870,560 870,610"/><rect x="590" y="330" width="20" height="30"/><rect x="452" y="500" width="14" height="26"/><rect x="742" y="470" width="14" height="26"/></g>
+   <g style="--k:3" fill="#040807"><polygon points="0,700 0,600 70,640 150,590 240,650 330,630 420,670 520,640 640,680 760,640 880,670 1000,620 1100,660 1200,610 1200,700"/></g>
+  </svg>
+ </div>
+ <div class="flare" aria-hidden="true"></div>
+ <div class="slate tc" aria-hidden="true"><span>SCENE 01 · TAKE 01</span><span>◉ REC 1920×1080 · 24 FPS</span><span id="live">00:00:00:00</span></div>
+ <div class="wrap">
+  <img class="hl" src="assets/wordmark.webp" alt="Mayan Reel Studio" width="300" height="239">
+  <h1>Mayan Reel<em>STUDIO</em></h1>
+  <p>Edit, caption, mix and export films on your own PC. No uploads, no account, no watermark. Bengali first-class, hardware encoded, MIT licensed.</p>
+  <div class="cta">
+   <a class="btn a" href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases/latest" data-dl><span class="bi"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8.2" height="8.2" rx="1.2"/><rect x="12.8" y="3" width="8.2" height="8.2" rx="1.2"/><rect x="3" y="12.8" width="8.2" height="8.2" rx="1.2"/><rect x="12.8" y="12.8" width="8.2" height="8.2" rx="1.2"/></svg></span><span>Download for Windows</span><span class="bo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 3v11m0 0l-4-4m4 4l4-4"/><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></span></a>
+   <a class="btn g" href="#editor"><span class="bi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z" fill="currentColor"/></svg></span><span>See it work</span></a>
   </div>
-  <div class="letterbox top"></div>
-  <div class="letterbox bottom"></div>
-  <canvas id="dust"></canvas>
-  <div class="ring" id="ring"></div>
-  <div class="cut-overlay" id="cutOverlay" aria-hidden="true">
-    <div class="cut-slices" id="cutSlices"></div>
-    <div class="cut-flash"></div>
-  </div>
-  <div class="glass" id="glass" aria-hidden="true">
-    <div class="glass-shards" id="glassShards"></div>
-    <div class="glass-flash"></div>
-  </div>
-<div class="spot" id="spot"></div>
-<div class="grain"></div>
-<div class="scan"></div>
-<div class="vignette"></div>
-<div class="progress" id="progress"></div>
-<div class="theme-wipe" id="themeWipe"></div>
+  <div class="hmeta"><span><b id="relver">1.1.32</b> latest</span><span><b id="relsize">130 MB</b> installer</span><span>Windows 10/11 x64</span><span>MIT licensed</span><span>0 uploads</span></div>
+ </div>
+</section>
 
-<header class="nav" id="nav">
-  <a class="brand" href="#home" aria-label="Mayan Reel Studio home">
-    <img src="assets/mayan-reel-mark.png" alt="">
-    <span><b>Mayan</b> <span class="thin">Reel Studio</span></span>
-  </a>
-  <nav class="links" id="navlinks">
-    <a href="#why">Why</a>
-    <a href="#timeline">Editor</a>
-    <a href="#features">Features</a>
-    <a href="#pipeline">Pipeline</a>
-    <a href="#bengali">বাংলা</a>
-    <button class="themebtn" id="themeBtn" type="button" aria-label="Toggle light or dark theme" aria-pressed="false"><span class="tt-track"><span class="tt-knob"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg></span></span></button>
-    <a href="#download" class="cta">
-      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M5 21h14"/></svg>
-      Download
-    </a>
-    <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false"><i></i><i></i><i></i></button>
-  </nav>
-</header>
-<nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation">
-  <a href="#why">Why</a>
-  <a href="#timeline">Editor</a>
-  <a href="#features">Features</a>
-  <a href="#motion">In motion</a>
-  <a href="#pipeline">Pipeline</a>
-  <a href="#bengali">বাংলা</a>
-  <a href="#language">Polyglot</a>
-  <a href="#download">Download</a>
-</nav>
+<div class="mq" aria-hidden="true"><div><span>Frame-accurate timeline</span><span>Bengali captions</span><span>Burned-in text removal</span><span>VST3 hosting</span><span>3D motion creator</span><span>Hardware encode</span><span>Offline by design</span><span>MIT licensed</span><span>Frame-accurate timeline</span><span>Bengali captions</span><span>Burned-in text removal</span><span>VST3 hosting</span><span>3D motion creator</span><span>Hardware encode</span><span>Offline by design</span><span>MIT licensed</span></div></div>
 
-<main id="app">
-
-  <!-- HERO -->
-  <section class="hero" id="home">
-    <div class="aurora"></div>
-    <div class="grid-bg"></div>
-    <div id="floaties"></div>
-    <div class="hero-inner">
-      <div class="hero-copy">
-        <span class="rec"><span class="dot"></span> Pre-release · rolling</span>
-        <h1><span class="gold-text">Mayan</span><span class="l2">Reel Studio</span></h1>
-        <p class="lead">An all-in-one video studio for Windows — <span class="bit">edit, generate, caption, mix and export</span> offline. GPU-first. MIT licensed.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="#download">
-            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M5 21h14"/></svg>
-            Download for Windows
-          </a>
-          <button class="btn btn-ghost" id="watchBtn">
-            <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-            Watch the reel
-          </button>
-        </div>
-        <div class="metaline">
-          <span><b id="tc">00:00:00:00</b> timeline</span>
-          <span><b>~1.5%</b> idle CPU</span>
-          <span><b>48</b> Bengali families</span>
-          <span><b>0</b> uploads</span>
-        </div>
-      </div>
-
-      <div class="showreel" id="showreel">
-        <video class="reel-video" src="assets/reel.mp4" muted loop playsinline autoplay poster="assets/cover.jpg"></video>
-        <div class="veil"></div>
-        <div class="tc"><span>◉ REC</span><span>1920×1080 · 24fps</span></div>
-        <div class="play"><button id="reelPlay" aria-label="Play the reel"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button></div>
-        <div class="cap"><div class="k">The Cinematic Pipeline</div><div class="t">idea → cast → storyboard → render</div></div>
-      </div>
-    </div>
-  </section>
-
-  <div class="marquee" aria-hidden="true">
-    <div class="track" id="marqueeTrack">
-      <span>Frame-accurate timeline</span><span>3D motion creator</span><span>Automatic captions</span><span>VST3 hosting</span><span>Bengali first-class</span><span>GPU encode</span><span>Offline by design</span><span>MIT licensed</span>
-    </div>
-  </div>
-
-  <!-- SECTIONS -->
-  <!-- WHY -->
-  <section class="sec" id="why">
-    <div class="wrap">
-      <span class="eyebrow" data-reveal>Why this exists</span>
-      <h2 data-reveal>Most editors assume you <span class="dim">upload your footage.</span></h2>
-      <p class="sublead" data-reveal>This one assumes the opposite — nothing leaves the machine, nothing extra to install, and every AI step is a replaceable artifact you can regenerate on its own.</p>
-      <div class="why-grid">
-        <div class="mini" data-reveal data-delay="1"><div class="k">Nothing leaves</div><p>No uploads, no account, no telemetry. Decode, effects, render and encode all run locally.</p></div>
-        <div class="mini" data-reveal data-delay="2"><div class="k">Nothing to install</div><p>ffmpeg, hardware encoders, the VST3 host and 48 Bengali families ship inside the installer.</p></div>
-        <div class="mini" data-reveal data-delay="3"><div class="k">Free &amp; permissive</div><p>MIT licence, permissive dependencies only — no watermark, no subscription, no pay-per-render.</p></div>
-        <div class="mini" data-reveal data-delay="4"><div class="k">Bengali first</div><p>Fonts, subtitles, layout and voice treat বাংলা as first-class, never a translation layer.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TIMELINE SCRUB -->
-  <section class="sec tl-sec" id="timeline">
-    <div class="tl-sticky">
-      <div class="wrap">
-        <span class="eyebrow" data-reveal>The editor</span>
-        <h2 data-reveal>A frame-accurate timeline <span class="dim">with the GPU never behind it.</span></h2>
-        <p class="sublead" data-reveal>Multi-track scrub, ripple delete, slip, slide and nesting. Colour, scopes, LUTs and HDR-aware pipelines. Scrubbing this page scrubs the cut —</p>
-        <div class="tl-card" data-reveal>
-          <div class="tl-ruler" id="tlRuler"></div>
-          <div class="tl-rows">
-            <div class="tl-row"><span class="name">T1</span><div class="tl-lane"><div class="tl-clip title" style="left:8%;width:44%">TITLE · MAYAN STUDIO</div></div></div>
-            <div class="tl-row"><span class="name">V2</span><div class="tl-lane"><div class="tl-clip video" style="left:46%;width:30%">B-roll · take 02</div></div></div>
-            <div class="tl-row"><span class="name">V1</span><div class="tl-lane"><div class="tl-clip video" style="left:8%;width:24%">intro-A</div><div class="tl-clip video" style="left:33%;width:24%">grade</div><div class="tl-clip video" style="left:58%;width:34%">-60s-FINAL</div></div></div>
-            <div class="tl-row"><span class="name">A1</span><div class="tl-lane"><div class="tl-clip audio" style="left:8%;width:84%"><span class="wave" id="wave"></span></div></div></div>
-          </div>
-          <div class="tl-playhead" id="tlPlayhead"><span class="tl-tc" id="tlTc">00:00:00</span></div>
-        </div>
-        <div class="tl-hint">↓ Scroll to scrub the timeline ↓</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FEATURES -->
-  <section class="sec" id="features">
-    <div class="wrap">
-      <span class="eyebrow" data-reveal>What you can do</span>
-      <h2 data-reveal>One studio. <span class="dim">Every stage of the cut.</span></h2>
-      <p class="sublead" data-reveal>A frame-accurate editor, a 3D scene designer, a subtitle and audio workstation and a story-to-video pipeline — in one app.</p>
-      <div class="cards">
-        <div class="card" data-reveal data-delay="1">
-          <div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h14"/><circle cx="19" cy="12" r="2"/></svg></div>
-          <h3>Edit picture</h3>
-          <p>Multi-track timeline with frame-accurate scrub.</p>
-          <ul><li>Ripple delete, slip, slide, nesting</li><li>Transitions, blend modes, masks, 3D transform</li><li>Speed ramps 0.25×–4×, pitch-corrected</li><li>Colour: curves, HSL, scopes, LUTs, HDR</li><li>Multicam sync · every social canvas</li></ul>
-        </div>
-        <div class="card" data-reveal data-delay="2">
-          <div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg></div>
-          <h3>Sound</h3>
-          <p>Mix, repair and score on the timeline.</p>
-          <ul><li>EQ, compression, gate, limiter, denoise</li><li>VST3 plugin host, per-clip inserts</li><li>Beat detection &amp; waveform preview</li><li>Voiceover recorded straight to the timeline</li></ul>
-        </div>
-        <div class="card" data-reveal data-delay="3">
-          <div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h8"/></svg></div>
-          <h3>Titles &amp; captions</h3>
-          <p>Text, subtitles and graphics that stay editable.</p>
-          <ul><li>Animated text: fills, outlines, gradients</li><li>Automatic captions + full subtitle editor</li><li>48 Bengali families · import any font</li><li>SRT / VTT in and out, burn-in or sidecar</li></ul>
-        </div>
-        <div class="card" data-reveal data-delay="1">
-          <div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9L12 2z"/><path d="M12 2v18M4 6.5l8 4.5 8-4.5"/></svg></div>
-          <h3>3D &amp; motion</h3>
-          <p>Build scenes, light them, render into the edit.</p>
-          <ul><li>Motion Creator: primitives, materials, textures</li><li>Animate cameras &amp; objects, render frames</li><li>Optional Blender rigging bridge</li></ul>
-        </div>
-        <div class="card" data-reveal data-delay="2">
-          <div class="tag">agent</div>
-          <div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="3"/><circle cx="9" cy="13" r="1.2"/><circle cx="15" cy="13" r="1.2"/><path d="M12 4v3M9 19v2m6-2v2"/></svg></div>
-          <h3>AI that edits with you</h3>
-          <p>An agent that drives the editor through tools.</p>
-          <ul><li>Add tracks, cut, grade, caption, render</li><li>Your own OpenAI-compatible key or local model</li><li>Every action is an undoable edit</li></ul>
-        </div>
-        <div class="card" data-reveal data-delay="3">
-          <div class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M5 21h14"/></svg></div>
-          <h3>Export</h3>
-          <p>Deliverables that look the same as the preview.</p>
-          <ul><li>H.264 / H.265 / ProRes / WebM</li><li>Hardware encoders: nvenc → qsv → amf → libx264</li><li>Optional AI upscaling · HDR · broadcast-legal</li></ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- IN MOTION -->
-  <section class="sec" id="motion">
-    <div class="wrap">
-      <span class="eyebrow" data-reveal>In motion</span>
-      <h2 data-reveal>See the studio <span class="dim">move.</span></h2>
-      <p class="sublead" data-reveal>Two looks, rendered the way you will — lights, camera, grade, title, sound. Hover to preview, press play for the full cut.</p>
-      <div class="vidgrid">
-        <button class="vidcard" data-src="assets/reel.mp4" data-reveal data-delay="1" aria-label="Play the cinematic brand reel">
-          <video muted loop playsinline preload="metadata" poster="assets/cover.jpg" src="assets/reel.mp4"></video>
-          <span class="vrec">● REC</span>
-          <span class="vplay">▶</span>
-          <span class="vmeta"><b>Cinematic brand reel</b><i>lights · grade · title</i></span>
-        </button>
-        <button class="vidcard" data-src="assets/reel-alt.mp4" data-reveal data-delay="2" aria-label="Play the futuristic brand reel">
-          <video muted loop playsinline preload="metadata" poster="assets/cover.jpg" src="assets/reel-alt.mp4"></video>
-          <span class="vrec">● REC</span>
-          <span class="vplay">▶</span>
-          <span class="vmeta"><b>Futuristic workflow</b><i>3D · motion · render</i></span>
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- PIPELINE -->
-  <section class="sec" id="pipeline" style="background:linear-gradient(180deg,transparent,rgba(231,192,106,.03),transparent)">
-    <div class="wrap">
-      <span class="eyebrow" data-reveal>The cinematic pipeline</span>
-      <h2 data-reveal>Idea → publish. <span class="dim">Every stage a versioned artifact.</span></h2>
-      <p class="sublead" data-reveal>Every stage produces an artifact you can review and regenerate on its own — a bad shot costs one shot, not the project.</p>
-      <div class="stages">
-        <div class="stage" data-reveal data-delay="1"><span class="n">01</span><div><div class="st">Editor, timeline, exporting, GPU render</div><div class="sd">Frame-accurate multi-track cut to a delivered file</div></div><span class="pill ship">Shipped</span></div>
-        <div class="stage" data-reveal data-delay="1"><span class="n">02</span><div><div class="st">Subtitles + 48 Bengali families + font import</div><div class="sd">Cue-level editing, SRT/VTT, any face you own</div></div><span class="pill ship">Shipped</span></div>
-        <div class="stage" data-reveal data-delay="2"><span class="n">03</span><div><div class="st">Export presets, upscaling, HDR</div><div class="sd">Hardware encoders picked automatically</div></div><span class="pill ship">Shipped</span></div>
-        <div class="stage" data-reveal data-delay="2"><span class="n">04</span><div><div class="st">Story → storyboard planner, cast profiles</div><div class="sd">Idea to a cast-aware scene plan</div></div><span class="pill wip">In progress</span></div>
-        <div class="stage" data-reveal data-delay="3"><span class="n">05</span><div><div class="st">Keyframe images, image-to-video clips, provider hub</div><div class="sd">Regenerate a single shot, keep the rest</div></div><span class="pill plan">Planned</span></div>
-        <div class="stage" data-reveal data-delay="3"><span class="n">06</span><div><div class="st">Bengali TTS, auto voiceover, per-character voice</div><div class="sd">Offline by default, no cloud dependency</div></div><span class="pill plan">Planned</span></div>
-        <div class="stage" data-reveal data-delay="4"><span class="n">07</span><div><div class="st">SFX / music generation &amp; ducking</div><div class="sd">Score that sits under the dialogue</div></div><span class="pill plan">Planned</span></div>
-        <div class="stage" data-reveal data-delay="4"><span class="n">08</span><div><div class="st">Publish to YouTube / TikTok / Instagram / X</div><div class="sd">Plus a custom destination / webhook</div></div><span class="pill plan">Planned</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- BENGALI -->
-  <section class="sec" id="bengali">
-    <div class="wrap">
-      <div class="bn-wrap">
-        <div class="bn-stage" data-reveal>
-          <div class="bn-grid"></div>
-          <div class="bn-glyph" id="bnGlyph">অআকখ</div>
-        </div>
-        <div>
-          <span class="eyebrow" data-reveal>বাংলা · Bengali</span>
-          <h2 data-reveal>First-class, <span class="dim">not a translation layer.</span></h2>
-          <p class="sublead" data-reveal>48 families / 105 faces are embedded as WOFF2 and limited with <code>unicode-range: U+0980-09FF…</code>, so Bengali never overrides Latin in the same edit. Pickers preview each face with <b>অআকখ</b>, because a Bengali face has no Latin glyphs.</p>
-          <div class="bn-fams">
-            <span>Noto Serif Bengali</span><span>Li Ador Noirrit</span><span>FN Shorif</span><span>BL Senjuti</span><span>Kalpurush</span><span>+43 more</span>
-          </div>
-          <p class="sublead" style="margin-top:20px">Subtitles for timing, size, colour, outline and position · SRT &amp; VTT both ways · burn-in or sidecar · <b>Import font…</b> for any <code>.ttf/.otf/.woff/.woff2</code>.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- POLYGLOT -->
-  <section class="sec" id="language">
-    <div class="wrap">
-      <span class="eyebrow" data-reveal>Polyglot</span>
-      <h2 data-reveal>Bengali-first. <span class="dim">Never Bengali-only.</span></h2>
-      <p class="sublead" data-reveal>Subtitles, titles and voice in the language the story is actually spoken — Bangla, Hindi, Tamil, Arabic, Punjabi, or any face you bring.</p>
-      <div class="poly">
-        <div class="poly-stage" data-reveal>
-          <div class="poly-glow"></div>
-          <div class="poly-word" id="polyWord">সিনেমা</div>
-          <div class="poly-lang" id="polyLang">বাংলা · Bengali</div>
-          <div class="poly-meaning" id="polyMean">cinema</div>
-        </div>
-        <div class="poly-meta" data-reveal data-delay="2">
-          <h3>Rendered in real text.</h3>
-          <p>Not image overlays — live text with correct shaping, kerning and <code>unicode-range</code>, so a script never bleeds into another.</p>
-          <div class="poly-langs">
-            <div class="row"><b>বাংলা</b><span>48 families · 105 faces</span></div>
-            <div class="row"><b>हिन्दी</b><span>Devanagari shaping</span></div>
-            <div class="row"><b>தமிழ் · العربية</b><span>complex &amp; RTL scripts</span></div>
-            <div class="row"><b>Latin</b><span>never overridden</span></div>
-          </div>
-        </div>
-      </div>
-      <div class="wordribbon" aria-hidden="true"><div class="wtrack" id="wordRibbon"></div></div>
-    </div>
-  </section>
-
-  <!-- PERFORMANCE -->
-  <section class="sec" id="perf">
-    <div class="wrap">
-      <span class="eyebrow" data-reveal>Performance</span>
-      <h2 data-reveal>Built to sit quietly. <span class="dim">Then sprint on export.</span></h2>
-      <p class="sublead" data-reveal>No idle render loop, no polling timers. Measured on an Intel HD 630, 4 cores.</p>
-      <div class="stats">
-        <div class="stat" data-reveal data-delay="1"><div class="num"><span class="count" data-target="1.5" data-dec="1">0</span><span class="unit">%</span></div><div class="lbl">idle CPU (of 4 cores), 0 rAF</div></div>
-        <div class="stat" data-reveal data-delay="2"><div class="num"><span class="count" data-target="2.2" data-dec="2">0</span><span class="unit">s</span></div><div class="lbl">10s 1080p30 export · h264_qsv</div></div>
-        <div class="stat" data-reveal data-delay="3"><div class="num"><span class="count" data-target="48" data-dec="0">0</span></div><div class="lbl">Bengali families embedded</div></div>
-        <div class="stat" data-reveal data-delay="4"><div class="num"><span class="count" data-target="0" data-dec="0">0</span></div><div class="lbl">uploads · accounts · telemetry</div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TOYS / INTERACTIVE -->
-  <section class="sec" id="toys">
-    <div class="wrap">
-      <span class="eyebrow" data-reveal>Playground</span>
-      <h2 data-reveal>A couple of toys. <span class="dim">Just because.</span></h2>
-      <p class="sublead" data-reveal>Little touches borrowed from the web’s best. Watch the glass turn, then press a key.</p>
-      <div class="toys">
-        <div class="toycard" data-reveal>
-          <span class="toylabel">CSS Glassbox</span>
-          <div class="glassbox"><div class="gcube"><div class="f f1"></div><div class="f f2"></div><div class="f f3"></div><div class="f f4"></div><div class="f f5"></div><div class="f f6"></div></div></div>
-        </div>
-        <div class="toycard" data-reveal data-delay="1">
-          <span class="toylabel">Copypaste Keyboard</span>
-          <div class="keyboardzone">
-            <div class="kbd" id="kbd"></div>
-            <p class="kbhint">Type anywhere — the keys light up.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- DOWNLOAD -->
-  <section class="dl-sec" id="download">
-    <div class="wrap">
-      <div class="dl" data-reveal>
-        <span class="eyebrow" style="justify-content:center">Get the studio</span>
-        <h2>Ready when <span class="gold-text">you</span> are.</h2>
-        <p class="sublead" style="margin-top:16px">Windows 10/11 x64. The installer is per-user — no admin prompt — and everything needed to work ships inside it.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases/latest" target="_blank" rel="noopener">
-            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M5 21h14"/></svg>
-            Download installer
-          </a>
-          <a class="btn btn-ghost" href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases/latest" target="_blank" rel="noopener">
-            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 12h6"/></svg>
-            Portable EXE
-          </a>
-        </div>
-        <div class="req">
-          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 6"/></svg> Windows 10/11 x64</span>
-          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 6"/></svg> 4 GB RAM min · 16 GB for 4K</span>
-          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 6"/></svg> NVENC / Quick Sync / AMF auto</span>
-          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 6"/></svg> Updates never touch your projects</span>
-        </div>
-        <div class="edition">Install to <code>%LOCALAPPDATA%\Programs\Mayan Reel Studio</code> · projects in <code>%APPDATA%\Mayan Reel Studio</code></div>
-      </div>
-    </div>
-  </section>
-
-
-</main>
-
-<footer class="foot">
-  <div class="wrap">
-    <div class="foot-top">
-      <a class="brand" href="#home"><img src="assets/mayan-reel-mark.png" alt=""><span><b>Mayan</b> <span class="thin">Reel Studio</span></span></a>
-      <div class="foot-links">
-        <a href="https://github.com/bugsfreeweb/MayanReelStudio" target="_blank" rel="noopener">Source</a>
-        <a href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases" target="_blank" rel="noopener">Releases</a>
-        <a href="https://github.com/bugsfreeweb/MayanReelStudio/discussions" target="_blank" rel="noopener">Discussions</a>
-        <a href="https://github.com/sponsors/bugsfreeweb" target="_blank" rel="noopener">Sponsor</a>
-      </div>
-    </div>
-    <div class="foot-bottom">
-      <span>MIT licensed · No watermark · No subscription · No telemetry</span>
-      <span>2026 — Organise by: <b>Bugsfree Studio</b></span>
-    </div>
-  </div>
-</footer>
-
-<!-- reel lightbox -->
-<div class="lightbox" id="lightbox" aria-hidden="true">
-  <button class="lb-close" id="lbClose" aria-label="Close">✕</button>
-  <div class="lb-inner"><video id="lbVideo" src="assets/reel.mp4" controls playsinline poster="assets/cover.jpg"></video></div>
+<div class="wrap stats">
+ <div><b data-n="1.5" data-pre="~" data-suf="%">~1.5%</b><span>idle CPU on 4 cores</span></div>
+ <div><b data-n="2.2" data-suf="s">2.2s</b><span>10 s 1080p export · Quick Sync</span></div>
+ <div><b data-n="48">48</b><span>Bengali families built in</span></div>
+ <div><b data-n="0">0</b><span>uploads, accounts, telemetry</span></div>
 </div>
 
-<div class="toast" id="toast">Rolling! 🎬</div>
+<section id="why"><div class="wrap">
+ <span class="eyebrow">Why this exists</span>
+ <h2>Most editors assume you upload your footage.</h2>
+ <p class="lede">This one assumes the opposite. Decoding, effects, captions, grading and encoding run on your machine; the AI steps are optional, replaceable, and never switch themselves on.</p>
+ <div class="four">
+  <div class="mini"><div class="k">Nothing leaves</div><h3>Your footage stays on the disk</h3><p>No uploads, no account, no telemetry. A cloud model is only ever used when you add a key and pick it — there is no silent fallback that would send a clip somewhere you did not ask for.</p></div>
+  <div class="mini"><div class="k">Nothing to install</div><h3>The toolchain ships inside</h3><p>ffmpeg, the hardware-encoder probe, the VST3 host and 48 Bengali families are inside the installer. One download, no package manager, no extra runtimes to keep alive.</p></div>
+  <div class="mini"><div class="k">Free and permissive</div><h3>MIT, with no strings</h3><p>No watermark, no subscription, no pay-per-render. Dependencies are permissive only — a non-commercial model (ProPainter, for instance) is never bundled and is documented as an optional route instead.</p></div>
+  <div class="mini"><div class="k">Bengali first</div><h3>বাংলা is not a translation layer</h3><p>Fonts, subtitle shaping, caption detection and offline speech-to-text all treat Bengali as a first-class script: 48 families, 105 faces, limited by <code>unicode-range</code> so it never overrides Latin.</p></div>
+ </div>
+</div></section>
 
+<section class="edit" id="editor"><div class="wrap">
+ <span class="eyebrow">The editor</span>
+ <h2>A real editor. Scroll to scrub the cut.</h2>
+ <p class="lede">Frame-accurate, multi-track, and honest about what is on screen: this panel is drawn in HTML to show the interface, and the picture inside it is a real render from the app.</p>
+ <div class="ui" id="ui" aria-label="Editor preview: a reconstruction of the Mayan Reel Studio interface">
+  <div class="ui-top"><span>Untitled film · 1920×1080 · 24 fps</span><span class="tc" id="utc">00:00:00:00</span></div>
+  <div class="ui-main">
+   <div class="bin"><span>Media</span>
+    <div class="th" data-n="intro-A" style="background:linear-gradient(135deg,#14575A,#D98A3A)"></div>
+    <div class="th" data-n="B-roll 02" style="background:linear-gradient(135deg,#2A1F14,#F2A33A)"></div>
+    <div class="th" data-n="temple" style="background:linear-gradient(135deg,#06222A,#2FA7A0)"></div></div>
+   <div class="mon"><div class="pic"></div><video id="mvid" muted loop playsinline preload="metadata" src="assets/reel.mp4"></video><span class="tc tcb" id="rec">● REC</span><div class="bars"></div><div class="bars b"></div><div class="sub" id="sub" lang="bn">আলো, ক্যামেরা, অ্যাকশন</div></div>
+   <div class="insp"><span>Colour grade</span>
+    <div class="sl"><span>Exposure</span><i style="--w:55%"></i></div>
+    <div class="sl"><span>Contrast</span><i style="--w:72%"></i></div>
+    <div class="sl"><span>Teal and orange</span><i style="--w:64%"></i></div>
+    <div class="scope"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 40 L8 28 L18 32 L30 14 L42 24 L55 8 L68 22 L80 12 L92 26 L100 20 L100 40Z" fill="rgba(47,167,160,.5)"/><path d="M0 40 L12 30 L24 34 L38 20 L50 28 L64 16 L78 26 L90 18 L100 28 L100 40Z" fill="rgba(242,163,58,.5)"/></svg></div></div>
+  </div>
+  <div class="tl" id="tl">
+   <div class="ruler"></div>
+   <div class="row"><b>T1</b><div><span class="k1" style="left:4%;width:30%">TITLE · Mayan Studio</span><span class="k4" style="left:52%;width:34%">Grade · Teal+Orange</span></div></div>
+   <div class="row"><b>V2</b><div><span class="k2" style="left:18%;width:36%">B-roll · take 02</span><span class="k3" style="left:60%;width:30%">temple</span></div></div>
+   <div class="row"><b>V1</b><div><span class="k1" style="left:0;width:44%">intro-A</span><span class="k2" style="left:45%;width:53%">interview-main</span></div></div>
+   <div class="row"><b>A1</b><div><span class="k3" style="left:0;width:96%">Voiceover · Score · ducking</span></div></div>
+   <div class="ph" id="ph"></div>
+  </div>
+ </div>
+ <p class="hint">Ripple, slip and slide, nesting, masks, blend modes and 3D transform. Speed ramps from 0.25× to 4×, pitch-corrected. Colour curves, HSL, scopes, LUTs, HDR-aware pipeline.</p>
+</div></section>
+<section id="features"><div class="wrap">
+ <span class="eyebrow">What you can do</span>
+ <h2>Every stage of the cut. One studio.</h2>
+ <p class="lede">Swipe through the reel — each card is one panel of the app, and what is inside it is what the build actually does.</p>
+</div>
+ <div class="wrap sl2" id="sl" style="margin-top:40px">
+  <div class="vp" id="vp" tabindex="0" aria-label="Feature slider, use arrow keys"><div class="trk" id="trk">
+   <article class="fr"><div class="ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="12" height="3" rx="1"/><rect x="8" y="10.5" width="13" height="3" rx="1"/><rect x="3" y="16" width="9" height="3" rx="1"/><path d="M17 3v18"/></svg></div><span class="tc">REEL 01</span><h3>Edit picture</h3><p>Frame-accurate, multi-track, and fast enough to scrub a 4K timeline.</p><ul><li>Ripple delete, slip, slide, nesting</li><li>Transitions, blend modes, masks, 3D transform</li><li>Speed ramps 0.25×–4×, pitch-corrected</li><li>Curves, HSL, scopes, LUTs, HDR pipeline</li><li>Multicam sync · every social canvas</li></ul><span class="st2">shipped</span></article>
+   <article class="fr"><div class="ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9v6"/><path d="M9 5v14"/><path d="M13 8v8"/><path d="M17 4v16"/><path d="M21 10v4"/></svg></div><span class="tc">REEL 02</span><h3>Sound</h3><p>Mix, repair and score without leaving the timeline.</p><ul><li>EQ, compression, gate, limiter, denoise</li><li>VST3 plugin host with per-clip inserts</li><li>Beat detection and waveform preview</li><li>Voiceover recorded straight in</li></ul><span class="st2">shipped</span></article>
+   <article class="fr"><div class="ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7V4h14v3M12 4v16M9 20h6"/></svg></div><span class="tc">REEL 03</span><h3>Titles and captions</h3><p>Text that stays editable, captions that know where a line ends.</p><ul><li>Automatic captions — offline by default, cloud only if you choose it</li><li>Bengali detected and insertable, plus 12 Indic languages</li><li>Full subtitle editor, SRT and VTT both ways</li><li>48 Bengali families, import any TTF/OTF/WOFF</li></ul><div class="bn" lang="bn">সিনেমা</div><span class="st2">shipped</span></article>
+   <article class="fr"><div class="ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M7 18v3M17 18v3M7 3v3M17 3v3"/><path d="M8 11h8M8 14h5"/></svg></div><span class="tc">REEL 04</span><h3>Clean up the frame</h3><p>Remove burned-in subtitles, watermarks and logos from footage you already have.</p><ul><li><b>Find the text</b> with on-device OCR, then edit the boxes</li><li>Fast fill: instant, edge-aware, audio untouched</li><li>Model fill: a LaMa pass when a frame needs real pixels</li><li>Works anywhere on screen — top, bottom, left, right</li></ul><span class="st2">shipped 1.1.31</span></article>
+   <article class="fr"><div class="ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></div><span class="tc">REEL 05</span><h3>3D and motion</h3><p>Build a scene, light it, animate it, render it into the edit.</p><ul><li>Primitives, materials, textures, cameras</li><li>Keyframed motion rendered to frames</li><li>Optional Blender rigging bridge</li></ul><span class="st2">shipped</span></article>
+   <article class="fr"><div class="ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg></div><span class="tc">REEL 06</span><h3>AI that edits with you</h3><p>An agent that drives the editor through tools, plus optional cloud models.</p><ul><li>Adds tracks, cuts, grades, captions, renders</li><li>Your own OpenAI-compatible key, or a local model</li><li>Voice, music and image-to-video through a provider chain</li><li>Every action is an undoable edit</li></ul><span class="st2">shipped</span></article>
+   <article class="fr"><div class="ib"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0l-4 4m4-4l4 4"/><path d="M4 15v3a3 3 0 003 3h10a3 3 0 003-3v-3"/></svg></div><span class="tc">REEL 07</span><h3>Export</h3><p>What you preview is what you get, at the speed of your GPU.</p><ul><li>H.264, H.265, ProRes, WebM</li><li>NVENC → Quick Sync → AMF → libx264, probed on your machine</li><li>Presets for every social canvas, optional upscaling</li></ul><span class="st2">shipped</span></article>
+  </div></div>
+  <div class="ctl"><button type="button" class="cb" id="sp" aria-label="Previous"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="pb"><i id="sbar"></i></div><span class="tc" id="scnt">01 / 07</span><button type="button" class="cb" id="sn" aria-label="Next"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+ </div>
+</section>
+
+<section id="map"><div class="wrap">
+ <span class="eyebrow">The map</span>
+ <h2>The studio, mapped as a living graph.</h2>
+ <p class="lede">Every panel, pipeline stage and file on this site as one connected map — shaded by what ships today. Drag a node, search it, filter by status, or click one to see what it touches. Commits come live from GitHub.</p>
+ <div class="gmap">
+  <div class="gv" id="gv">
+   <canvas id="gc" role="img" aria-label="Graph of studio features, pipeline stages and website files"></canvas>
+   <div class="gt"><input id="gq" type="search" placeholder="Search nodes" aria-label="Search nodes">
+    <button class="chip2" data-f="all" aria-pressed="true" type="button"><i class="dt" style="--c:#F1E7D3"></i>All</button>
+    <button class="chip2" data-f="s" aria-pressed="false" type="button"><i class="dt" style="--c:#2FA7A0"></i>Shipped</button>
+    <button class="chip2" data-f="i" aria-pressed="false" type="button"><i class="dt" style="--c:#F2A33A"></i>In progress</button>
+    <button class="chip2" data-f="p" aria-pressed="false" type="button"><i class="dt" style="--c:#8A8272"></i>Planned</button>
+    <button class="chip2" data-f="r" aria-pressed="false" type="button"><i class="dt" style="--c:#C9B79A"></i>Website</button></div>
+   <div class="lg2"><span style="--c:#2FA7A0">Shipped</span><span style="--c:#F2A33A">In progress</span><span style="--c:#8A8272">Planned</span><span style="--c:#C9B79A">Website file</span><span style="--c:#E5483A">Commit</span></div>
+   <div class="gz"><button type="button" id="zi" aria-label="Zoom in"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="zo" aria-label="Zoom out"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" id="zr" aria-label="Reset view"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 108-8"/><path d="M4 4v5h5"/></svg></button></div>
+  </div>
+  <div class="gside">
+   <div class="gcard"><span class="live" id="lv">Snapshot</span>
+    <div class="gst"><div><b id="s1">0</b><span>nodes</span></div><div><b id="s2">0</b><span>links</span></div><div><b id="s3">0%</b><span>shipped</span></div></div></div>
+   <div class="gcard sel" id="sel"><h3>Select a node</h3><p>Click any dot to see its status and what it connects to.</p></div>
+   <div class="gcard"><h3>Latest commits</h3><ul class="act" id="act"></ul></div>
+  </div>
+ </div>
+</div></section>
+<section id="bangla"><div class="wrap">
+ <span class="eyebrow">বাংলা · Bengali</span>
+ <h2>বাংলা, set like a title card.</h2>
+ <p class="lede">Live text with correct shaping, not an image overlay. Type on the frame and change the face — 48 families and 105 faces are embedded, limited by <code>unicode-range</code> so Bengali never overrides Latin in the same edit.</p>
+ <div class="frame"><textarea id="t" rows="1" lang="bn" aria-label="Subtitle text">চিরকুটে ভালোবাসা</textarea></div>
+ <div class="fonts" id="fonts" role="group" aria-label="Choose a font">
+  <button aria-pressed="true" data-f="'Hind Siliguri'">Hind Siliguri</button>
+  <button aria-pressed="false" data-f="'Noto Serif Bengali'">Noto Serif</button>
+  <button aria-pressed="false" data-f="'Noto Sans Bengali'">Noto Sans</button>
+  <button aria-pressed="false" data-f="'Tiro Bangla'">Tiro Bangla</button>
+ </div>
+ <p class="hint">Subtitles for timing, size, colour, outline and position · SRT and VTT both ways · burn-in or sidecar · Bengali auto-detected in the caption panel · <b>Import font…</b> for any .ttf, .otf, .woff or .woff2 you own.</p>
+</div></section>
+
+<section class="poly" id="polyglot"><div class="wrap">
+ <span class="eyebrow">Polyglot</span>
+ <h2>Bengali-first. Never Bengali-only.</h2>
+ <p class="lede">Subtitles, titles and voice in the language your story is actually spoken in.</p>
+ <div class="big" id="big" lang="bn" aria-live="off">সিনেমা</div>
+ <div class="cells">
+  <div><b lang="bn">বাংলা</b><span>48 families · 105 faces</span></div>
+  <div><b lang="hi">हिन्दी</b><span>Devanagari shaping</span></div>
+  <div><b lang="ta">தமிழ்</b><span>complex scripts, right-to-left too</span></div>
+  <div><b>Latin</b><span>never overridden</span></div>
+ </div>
+ <p class="hint">12 Indic languages are offered for captions: Bengali, Hindi, Urdu, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Nepali and Sinhala — detected locally, or through a cloud engine you choose.</p>
+</div></section>
+
+<section id="reels"><div class="wrap">
+ <span class="eyebrow">In motion</span>
+ <h2>See the studio move.</h2>
+ <p class="lede">Two looks, rendered the way you will: lights, camera, grade, title and sound. Press play for the full cut.</p>
+ <div class="reels">
+  <button class="reel" type="button" data-v="assets/reel.mp4" aria-label="Play the cinematic brand reel"><video muted loop playsinline preload="metadata" src="assets/reel.mp4"></video><span class="rec">REC</span><span class="pl"></span><div><strong>Cinematic brand reel</strong><small>lights · grade · title</small></div></button>
+  <button class="reel" type="button" data-v="assets/reel-alt.mp4" aria-label="Play the futuristic workflow reel"><video muted loop playsinline preload="metadata" src="assets/reel-alt.mp4"></video><span class="rec">REC</span><span class="pl"></span><div><strong>Futuristic workflow</strong><small>3D · motion · render</small></div></button>
+ </div>
+</div></section>
+
+<section id="perf"><div class="wrap">
+ <span class="eyebrow">Measured, not claimed</span>
+ <h2>Built to sit quietly. Then sprint on export.</h2>
+ <p class="lede">No idle render loop, no polling timers. These numbers come from the build's own check scripts on a 4-core Intel HD 630 machine, and the slow ones are printed here on purpose — you should know what a model pass costs before you start one.</p>
+ <div class="board">
+  <table>
+   <thead><tr><th>What</th><th>Measured</th><th>Context</th></tr></thead>
+   <tbody>
+    <tr><td class="n">~1.5%</td><td>Idle CPU, editor paused<span>of 4 cores · zero animation frames requested</span></td><td>A timeline that is open but not playing costs almost nothing.</td></tr>
+    <tr><td class="n">2.2 s</td><td>10-second 1080p30 export<span>h264_qsv · hardware encoder</span></td><td>NVENC → Quick Sync → AMF → libx264 is chosen by probing your machine, not by a guess.</td></tr>
+    <tr><td class="n">~2 s</td><td>Text detection per frame<span>PaddleOCR on CPU, after an 18.7 s first-frame model load</span></td><td>Detection only, no recognition — the app needs boxes, not characters.</td></tr>
+    <tr><td class="n">11.8 s</td><td>Model fill per frame<span>LaMa 512², CPU</span></td><td>Why <b>Fast fill</b> is the default and <b>Model fill</b> is a deliberate choice on a shot that needs it.</td></tr>
+   </tbody>
+  </table>
+ </div>
+</div></section>
+
+<section id="play"><div class="wrap">
+ <span class="eyebrow">Playground</span>
+ <h2>A couple of toys. Just because.</h2>
+ <p class="lede">Drag the glass. Then press any key.</p>
+ <div class="play">
+  <div class="pbox"><div><h3>Glass box</h3><p>Drag to turn it.</p></div><div class="stage3d" id="stage"><div class="cube" id="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+  <div class="pbox"><div><h3>Keyboard</h3><p>Type anywhere, or tap the keys.</p></div><div><div class="kb" id="kb"></div><div class="kout" id="kout"></div></div></div>
+ </div>
+</div></section>
+<section id="schedule"><div class="wrap">
+ <span class="eyebrow">The shooting schedule</span>
+ <h2>The shooting schedule.</h2>
+ <p class="lede">Each stage produces an artifact you can redo on its own. A bad shot costs one shot, not the project — and a stage that is not finished yet is labelled as such, not hidden.</p>
+ <ol class="scn">
+  <li class="sh"><span class="tc">SCENE 01</span><div><h3>Edit and export</h3><p>Frame-accurate timeline to a delivered file.</p></div><span class="st">Shipped</span></li>
+  <li class="sh"><span class="tc">SCENE 02</span><div><h3>Subtitles, Bengali fonts, auto-captions</h3><p>Offline speech-to-text by default, cloud when you ask for it, cue editing, SRT and VTT.</p></div><span class="st">Shipped</span></li>
+  <li class="sh"><span class="tc">SCENE 03</span><div><h3>Presets, upscaling and hardware encode</h3><p>The best encoder on your machine is chosen by probing it.</p></div><span class="st">Shipped</span></li>
+  <li class="sh"><span class="tc">SCENE 04</span><div><h3>Clean up the frame</h3><p>OCR finds burned-in text; fast or model fill removes it.</p></div><span class="st">Shipped</span></li>
+  <li class="ip"><span class="tc">SCENE 05</span><div><h3>Story to storyboard</h3><p>An idea becomes a scene plan with cast profiles.</p></div><span class="st">In progress</span></li>
+  <li class="ip"><span class="tc">SCENE 06</span><div><h3>Voice, music and image-to-video</h3><p>Adapters for local and hosted models ship today; a live key or a free-GPU server is yours to supply.</p></div><span class="st">In progress</span></li>
+  <li class="pl"><span class="tc">SCENE 07</span><div><h3>Publish</h3><p>YouTube, TikTok, Instagram, X or a webhook — with a review link before it goes out.</p></div><span class="st">Planned</span></li>
+ </ol>
+</div></section>
+
+<section id="download"><div class="wrap">
+ <span class="eyebrow">Get the studio</span>
+ <h2>Ready when you are.</h2>
+ <p class="lede">Windows 10 and 11 on x64. The installer is per-user, so it never asks for an administrator password, and everything needed to work is inside it.</p>
+ <div class="dl">
+  <div class="rel">
+   <span class="tag">Latest release</span>
+   <h3>Mayan Reel Studio <span id="rv">1.1.32</span></h3>
+   <div class="meta"><span id="rdate">published on GitHub</span><span id="rsize">~130 MB · installer</span><span>MIT</span></div>
+   <div class="cta">
+    <a class="btn a" id="dlSetup" href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases/latest"><span class="bi"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8.2" height="8.2" rx="1.2"/><rect x="12.8" y="3" width="8.2" height="8.2" rx="1.2"/><rect x="3" y="12.8" width="8.2" height="8.2" rx="1.2"/><rect x="12.8" y="12.8" width="8.2" height="8.2" rx="1.2"/></svg></span><span>Download installer</span><span class="bo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 3v11m0 0l-4-4m4 4l4-4"/><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></span></a>
+    <a class="btn g" id="dlPortable" href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases/latest"><span class="bi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg></span><span>Portable EXE</span></a>
+   </div>
+   <p class="hint" style="margin-top:16px">Updates arrive through the app's own updater and never touch your projects. Every build is published here first — <a href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases" target="_blank" rel="noopener" style="color:var(--amber)">all releases</a>.</p>
+  </div>
+  <div class="side">
+   <div class="gcard"><h3>What you need</h3>
+    <ul class="req">
+     <li>Windows 10 or 11, 64-bit</li>
+     <li>4 GB of RAM minimum, 16 GB for 4K work</li>
+     <li>Any GPU — NVENC, Quick Sync or AMF are used when present, software encode otherwise</li>
+     <li>No account, no key, no internet connection to edit and export</li>
+    </ul></div>
+   <div class="gcard"><h3>Where it lives</h3>
+    <p>Program files go to <code>%LOCALAPPDATA%\Programs\Mayan Reel Studio</code>; projects and settings stay in <code>%APPDATA%\Mayan Reel Studio</code>. The portable EXE unpacks into <code>%TEMP%</code>, writes nothing beside itself and shares the same profile.</p></div>
+  </div>
+ </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+ <span class="eyebrow">Before you roll</span>
+ <h2>Before you roll.</h2>
+ <div class="faq">
+  <details open><summary>Does it really work offline?</summary><p>Yes. Decoding, effects, captions, grading, rendering and encoding all run on your PC, and the default speech-to-text and text detection models run locally too. Only the optional cloud models need a connection, and only after you add a key and pick them.</p></details>
+  <details><summary>Do the AI features upload my footage?</summary><p>Not unless you ask them to. Bengali captions default to the on-device engine; a cloud engine is a switch you flip, never a silent fallback — a fallback would upload a clip nobody asked to upload. Voice, music and image-to-video work the same way: a provider you configure, or a free-GPU server you run yourself.</p></details>
+  <details><summary>Can it remove subtitles or a watermark burned into a video?</summary><p>Yes — that shipped in 1.1.29 to 1.1.31. Press <b>Find the text</b> to locate burned-in text with on-device OCR, adjust the boxes, then fill. <b>Fast fill</b> is instant and edge-aware and suits clean backgrounds and logos; <b>Model fill</b> reconstructs pixels with a LaMa pass and costs roughly 12 seconds per frame on a CPU. Very large text over busy motion is still hard — no inpainter invents a face it never saw.</p></details>
+  <details><summary>Do I need a strong GPU?</summary><p>No. It uses NVENC, Quick Sync or AMF when they exist and falls back to libx264 when they do not. With the editor paused the app sits at about 1.5% of a 4-core machine — there is no idle render loop.</p></details>
+  <details><summary>How good is the Bengali support, honestly?</summary><p>Fonts, subtitle shaping, layout and the picker are first-class: 48 families, 105 faces, each previewed with Bengali sample text because a Bengali face has no Latin glyphs. Automatic Bengali captions run locally with Whisper and are good on clear speech; heavy dialect, overlapping speakers and music will need cue editing, and that editor is there for it.</p></details>
+  <details><summary>Is it really free, and what is the licence?</summary><p>MIT, with no watermark, no subscription and no pay-per-render. Every bundled dependency is permissively licensed; a non-commercial model is documented as an optional route rather than shipped inside the installer.</p></details>
+ </div>
+</div></section>
+
+<section class="end"><div class="wrap">
+ <img class="endl" src="assets/wordmark.webp" alt="" width="300" height="239">
+ <h2>That’s a wrap. Your turn to roll.</h2>
+ <p class="lede">Windows 10/11 x64 · MIT licensed · nothing uploaded. Updates never touch your projects.</p>
+ <div class="cta">
+  <a class="btn a" href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases/latest" data-dl><span class="bi"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8.2" height="8.2" rx="1.2"/><rect x="12.8" y="3" width="8.2" height="8.2" rx="1.2"/><rect x="3" y="12.8" width="8.2" height="8.2" rx="1.2"/><rect x="12.8" y="12.8" width="8.2" height="8.2" rx="1.2"/></svg></span><span>Download installer</span><span class="bo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ar" d="M12 3v11m0 0l-4-4m4 4l4-4"/><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></span></a>
+  <a class="btn g" href="https://github.com/bugsfreeweb/MayanReelStudio"><span class="bi"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 00-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 015.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.8.56A11.5 11.5 0 0012 .5z"/></svg></span><span>Read the source</span></a>
+ </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+ <span><img class="fl0" src="assets/wordmark.webp" alt="" width="300" height="239">MIT licensed · made by Bugsfree Studio, 2026 · <span id="fver">1.1.32</span></span>
+ <div class="fl">
+  <a class="fa" href="https://github.com/bugsfreeweb/MayanReelStudio"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 00-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 015.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.8.56A11.5 11.5 0 0012 .5z"/></svg>Source</a>
+  <a class="fa" href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.2" fill="currentColor"/></svg>Releases</a>
+  <a class="fa" href="https://github.com/bugsfreeweb/MayanReelStudio/discussions"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Discussions</a>
+  <a class="fa" href="https://github.com/sponsors/bugsfreeweb"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.6-9-9.2C1.8 7.5 4 5 6.6 5c1.9 0 3.4 1 5.4 3 2-2 3.5-3 5.4-3C20 5 22.2 7.5 21 10.8 19 15.4 12 20 12 20z"/></svg>Sponsor</a>
+ </div>
+</div></footer>
+
+<div class="modal" id="modal" hidden role="dialog" aria-label="Reel player"><button class="x" id="mx" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><video id="mv" controls playsinline></video><p id="mn">Rolling! 🎬</p></div>
+<div class="mbar">
+ <a class="btn a" href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases/latest"><span class="bi"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8.2" height="8.2" rx="1.2"/><rect x="12.8" y="3" width="8.2" height="8.2" rx="1.2"/><rect x="3" y="12.8" width="8.2" height="8.2" rx="1.2"/><rect x="12.8" y="12.8" width="8.2" height="8.2" rx="1.2"/></svg></span><span>Download</span></a>
+ <button class="btn g" id="copy" type="button"><span class="bi"><svg class="ic ci" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></span><span class="bl">Copy link for PC</span></button>
+</div>
 <script>
 (function(){
-  "use strict";
-  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var pad = function(n){ return String(n).padStart(2,'0'); };
+ var rm=matchMedia('(prefers-reduced-motion: reduce)').matches,b=document.body;
+ var ld=document.getElementById('leader'),cd=document.getElementById('cd'),tz=document.getElementById('toast'),done=false,n=3;
+ /* The countdown is a gift, not a toll: skip it on a repeat visit in the same session, on request (?intro=off),
+    and for anyone who asked their system to reduce motion. */
+ var seen=false;try{seen=sessionStorage.getItem('mrs-intro')==='1'}catch(e){}
+ var skipIntro=rm||seen||location.search.indexOf('intro=off')>=0;
+ try{sessionStorage.setItem('mrs-intro','1')}catch(e){}
+ function toast(m){if(!tz)return;tz.textContent=m||'Rolling! 🎬';tz.classList.add('on');setTimeout(function(){tz.classList.remove('on')},2200)}
+ function end(){if(done)return;done=true;ld.classList.add('off');setTimeout(function(){b.classList.add('go');toast()},rm?0:340)}
+ if(skipIntro){ld.remove();document.querySelectorAll('.lb').forEach(function(e){e.remove()});b.classList.add('go')}else{
+  var iv=setInterval(function(){n--;if(n<1){clearInterval(iv);end()}else cd.textContent=n},800);
+  setTimeout(function(){if(!done)end()},9000);
+ }
+ document.getElementById('skip').addEventListener('click',end);
 
-  /* anchor offset under fixed nav */
-  document.querySelectorAll('section[id]').forEach(function(s){ s.style.scrollMarginTop = '84px'; });
+ /* nav shade + film scene parallax */
+ var nav=document.getElementById('nav'),sc=document.querySelector('.scene'),ye=document.getElementById('sy')||null;
+ function sy(){var y=window.scrollY||0;nav.classList.toggle('sc',y>24);if(sc)sc.style.setProperty('--sy',Math.min(y,700)/60)}
+ addEventListener('scroll',sy,{passive:true});sy();
+ if(!rm&&matchMedia('(pointer:fine)').matches){
+  addEventListener('pointermove',function(e){if(sc)sc.style.setProperty('--mx',((e.clientX/innerWidth)-.5)*-14)},{passive:true});
+ }
 
-  /* --- reveal on scroll --- */
-  var io = new IntersectionObserver(function(es){
-    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, {threshold:0.12, rootMargin:'0px 0px -8% 0px'});
-  document.querySelectorAll('[data-reveal]').forEach(function(el){ io.observe(el); });
+ /* slate running timecode */
+ var liveEl=document.getElementById('live'),t0=Date.now();
+ function p2(v){return(v<10?'0':'')+v}
+ function lv(){if(!liveEl)return;var f=Math.floor((Date.now()-t0)/1000*24),s=Math.floor(f/24);
+  liveEl.textContent='00:'+p2(Math.floor(s/60)%60)+':'+p2(s%60)+':'+p2(f%24)}
+ if(!rm)setInterval(lv,90);else lv();
 
-  /* --- showreel cover --- */
-  var sr = document.getElementById('showreel');
-  if(sr){ sr.style.setProperty('--cover','url("assets/cover.jpg")'); }
+ /* editor scrub */
+ var mvid=document.getElementById('mvid'),ui=document.getElementById('ui'),tl=document.getElementById('tl'),utc=document.getElementById('utc'),sub=document.getElementById('sub');
+ var lines=['আলো, ক্যামেরা, অ্যাকশন','Lights, camera, action','सिनेमा की दुनिया','சினிமா நேரம்','চিরকুটে ভালোবাসা'],last=-1;
+ function scrub(){
+  if(!ui)return;
+  var r=ui.getBoundingClientRect(),h=innerHeight,p=(h-r.top)/(h+r.height*.4);
+  p=Math.max(0,Math.min(1,p));
+  if(tl)tl.style.setProperty('--p',p);
+  var f=Math.round(p*24*20),s=Math.floor(f/24);
+  if(utc)utc.textContent='00:00:'+p2(s)+':'+p2(f%24);
+  if(mvid&&mvid.duration&&mvid.readyState>1){mvid.currentTime=Math.min(mvid.duration-.05,p*mvid.duration)}
+  var i=Math.min(lines.length-1,Math.floor(p*lines.length));
+  if(i!==last&&sub){last=i;sub.textContent=lines[i]}
+ }
+ addEventListener('scroll',scrub,{passive:true});addEventListener('resize',scrub);scrub();
 
-  /* --- nav / progress / timeline scrub --- */
-  var nav = document.getElementById('nav');
-  var prog = document.getElementById('progress');
-  var tlSec = document.getElementById('timeline');
-  var ph = document.getElementById('tlPlayhead');
-  var tlTc = document.getElementById('tlTc');
-  function fmtTC(sec){ var m=Math.floor(sec/60), s=Math.floor(sec%60); return '00:'+pad(m)+':'+pad(s); }
-  function onScroll(){
-    var y = window.scrollY || window.pageYOffset;
-    nav.classList.toggle('scrolled', y > 30);
-    var h = document.documentElement.scrollHeight - window.innerHeight;
-    prog.style.width = (h>0 ? (y/h*100) : 0) + '%';
-    if(tlSec && ph){
-      var r = tlSec.getBoundingClientRect();
-      var total = tlSec.offsetHeight - window.innerHeight;
-      var scrolled = Math.min(Math.max(-r.top, 0), total);
-      var p = total>0 ? scrolled/total : 0;
-      ph.style.left = (5 + p*90) + '%';
-      if(tlTc) tlTc.textContent = fmtTC(p*60);
-    }
-  }
-  addEventListener('scroll', onScroll, {passive:true});
-  addEventListener('resize', onScroll);
-  onScroll();
+ /* count-up stats */
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);
+  var el=e.target,v=parseFloat(el.dataset.n),pre=el.dataset.pre||'',suf=el.dataset.suf||'',d=v%1?1:0;
+  if(rm||v===0){el.textContent=pre+v.toFixed(d)+suf;return}
+  var st=null;(function tick(ts){st=st||ts;var k=Math.min(1,(ts-st)/1400),e2=1-Math.pow(1-k,3);
+   el.textContent=pre+(v*e2).toFixed(d)+suf;if(k<1)requestAnimationFrame(tick)})(performance.now())})},{threshold:.6});
+ document.querySelectorAll('[data-n]').forEach(function(el){io.observe(el)});
 
-  /* --- cursor spotlight --- */
-  var spot = document.getElementById('spot');
-  if(spot && matchMedia('(pointer:fine)').matches && !reduced){
-    document.body.classList.add('has-cursor');
-    addEventListener('mousemove', function(e){
-      spot.style.transform = 'translate('+e.clientX+'px,'+e.clientY+'px) translate(-50%,-50%)';
-    }, {passive:true});
-  }
+ /* feature slider */
+ var vp=document.getElementById('vp'),trk=document.getElementById('trk');
+ if(vp&&trk){
+  var cards=trk.children,idx=0,gap=18,sx=0,dx=0,dg=false,prev=document.getElementById('sp'),next=document.getElementById('sn'),bar=document.getElementById('sbar'),cnt=document.getElementById('scnt');
+  function stepW(){return cards[0].offsetWidth+gap}
+  function per(){return Math.max(1,Math.round(vp.clientWidth/stepW()))}
+  function maxI(){return Math.max(0,cards.length-per())}
+  function go(i){idx=Math.max(0,Math.min(maxI(),i));trk.style.transform='translateX('+(-idx*stepW())+'px)';
+   prev.disabled=idx===0;next.disabled=idx>=maxI();var m=maxI()+1;
+   bar.style.width=(100/m)+'%';bar.style.marginLeft=(100/m*idx)+'%';cnt.textContent=p2(idx+1)+' / '+p2(m)}
+  prev.addEventListener('click',function(){go(idx-1)});next.addEventListener('click',function(){go(idx+1)});
+  vp.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){go(idx+1);e.preventDefault()}if(e.key==='ArrowLeft'){go(idx-1);e.preventDefault()}});
+  vp.addEventListener('pointerdown',function(e){dg=true;sx=e.clientX;dx=0;trk.classList.add('dg');vp.setPointerCapture(e.pointerId)});
+  vp.addEventListener('pointermove',function(e){if(!dg)return;dx=e.clientX-sx;trk.style.transform='translateX('+(-idx*stepW()+dx)+'px)'});
+  function stop(){if(!dg)return;dg=false;trk.classList.remove('dg');go(idx+(dx<-50?1:dx>50?-1:0))}
+  vp.addEventListener('pointerup',stop);vp.addEventListener('pointercancel',stop);
+  addEventListener('resize',function(){go(idx)});go(0);
+  trk.querySelectorAll('.fr').forEach(function(r){r.addEventListener('pointermove',function(e){var q=r.getBoundingClientRect();r.style.setProperty('--x',(e.clientX-q.left)+'px');r.style.setProperty('--y',(e.clientY-q.top)+'px')})});
+ }
 
-  /* --- hero running timecode --- */
-  var tc = document.getElementById('tc');
-  if(tc && !reduced){
-    var frame = 0;
-    setInterval(function(){
-      frame++;
-      var f=frame%24, s=Math.floor(frame/24)%60, m=Math.floor(frame/1440)%60, hh=Math.floor(frame/86400)%24;
-      tc.textContent = [hh,m,s,f].map(pad).join(':');
-    }, 1000/24);
-  }
+ /* bangla title card */
+ var t=document.getElementById('t'),fnt=document.getElementById('fonts');
+ if(t&&fnt){
+  t.style.fontFamily="'Hind Siliguri',sans-serif";
+  fnt.addEventListener('click',function(e){var x=e.target.closest('button');if(!x)return;
+   fnt.querySelectorAll('button').forEach(function(y){y.setAttribute('aria-pressed','false')});
+   x.setAttribute('aria-pressed','true');t.style.fontFamily=x.dataset.f+',sans-serif'});
+  fnt.querySelectorAll('button').forEach(function(x){var sp=document.createElement('span');sp.lang='bn';sp.textContent='অআকখ';
+   sp.style.cssText='margin-left:8px;font-family:'+x.dataset.f+',sans-serif';x.appendChild(sp)});
+  t.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault()}});
+ }
 
-  /* --- marquee seamless --- */
-  var mt = document.getElementById('marqueeTrack');
-  if(mt){ mt.innerHTML = mt.innerHTML + mt.innerHTML; }
+ /* polyglot */
+ var words=[['সিনেমা','bn'],['सिनेमा','hi'],['சினிமா','ta'],['سينما','ar'],['cinema','en']],wi=0,big=document.getElementById('big');
+ if(big&&!rm)setInterval(function(){big.style.opacity=0;setTimeout(function(){wi=(wi+1)%words.length;big.textContent=words[wi][0];big.lang=words[wi][1];big.style.opacity=1},300)},2400);
 
-  /* --- timeline ruler + waveform --- */
-  var ruler = document.getElementById('tlRuler');
-  if(ruler){
-    for(var i=0;i<12;i++){ var it=document.createElement('i'); it.setAttribute('data-t','00:'+pad(i*5)); ruler.appendChild(it); }
-  }
-  var wave = document.getElementById('wave');
-  if(wave){
-    for(var j=0;j<150;j++){
-      var b=document.createElement('i');
-      var hh2 = 5 + Math.round(Math.abs(Math.sin(j*0.6)+Math.sin(j*0.21))*11);
-      b.style.height = Math.min(28,hh2)+'px';
-      wave.appendChild(b);
-    }
-  }
+ /* reels */
+ var modal=document.getElementById('modal'),mv=document.getElementById('mv'),mn=document.getElementById('mn'),lastBtn=null;
+ function closeM(){modal.hidden=true;mv.pause();mv.removeAttribute('src');mv.load();if(lastBtn)lastBtn.focus()}
+ document.querySelectorAll('.reel').forEach(function(r){
+  r.addEventListener('click',function(){lastBtn=r;mn.textContent='Rolling! 🎬';mv.src=r.dataset.v;modal.hidden=false;document.getElementById('mx').focus();mv.play().catch(function(){})});
+  r.addEventListener('pointermove',function(e){var q=r.getBoundingClientRect();r.style.setProperty('--x',(e.clientX-q.left)+'px');r.style.setProperty('--y',(e.clientY-q.top)+'px')});
+ });
+ if(mv)mv.addEventListener('error',function(){mn.textContent='This reel could not be played in your browser.'});
+ document.getElementById('mx').addEventListener('click',closeM);
+ modal.addEventListener('click',function(e){if(e.target===modal)closeM()});
+ addEventListener('keydown',function(e){if(e.key==='Escape'&&modal&&!modal.hidden)closeM()});
 
-  /* --- 3D card tilt --- */
-  document.querySelectorAll('.card').forEach(function(card){
-    card.addEventListener('mousemove', function(e){
-      var r = card.getBoundingClientRect();
-      var mx = (e.clientX-r.left)/r.width, my=(e.clientY-r.top)/r.height;
-      card.style.setProperty('--mx', (mx*100)+'%');
-      card.style.setProperty('--my', (my*100)+'%');
-      if(!reduced){ card.style.transform = 'perspective(900px) rotateX('+((0.5-my)*7)+'deg) rotateY('+((mx-0.5)*9)+'deg)'; }
-    });
-    card.addEventListener('mouseleave', function(){ card.style.transform=''; });
-  });
+ /* reel previews play on screen */
+ var rio=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting&&!rm)v.play().catch(function(){});else v.pause()})},{threshold:.35});
+ document.querySelectorAll('.reel video').forEach(function(v){rio.observe(v);
+  v.parentNode.addEventListener('mouseenter',function(){v.play().catch(function(){})})});
 
-  /* --- count-up stats --- */
-  function animateCount(el){
-    var target = parseFloat(el.dataset.target||'0');
-    var dec = parseInt(el.dataset.dec||'0',10);
-    var t0 = performance.now(), dur = 1500;
-    function step(t){
-      var k = Math.min(1,(t-t0)/dur);
-      var v = target*(1-Math.pow(1-k,3));
-      el.textContent = v.toFixed(dec);
-      if(k<1){ requestAnimationFrame(step); } else { el.textContent = target.toFixed(dec); }
-    }
-    requestAnimationFrame(step);
-  }
-  var cio = new IntersectionObserver(function(es){
-    es.forEach(function(e){ if(e.isIntersecting){ animateCount(e.target); cio.unobserve(e.target); } });
-  }, {threshold:0.6});
-  document.querySelectorAll('.count').forEach(function(c){ cio.observe(c); });
+ /* glass box */
+ var cube=document.getElementById('cube'),stg=document.getElementById('stage'),rx=-20,ry=30,drag=false,lx=0,ly=0,vis=false;
+ function setC(){if(cube){cube.style.setProperty('--rx',rx+'deg');cube.style.setProperty('--ry',ry+'deg')}}
+ if(stg){
+  stg.addEventListener('pointerdown',function(e){drag=true;lx=e.clientX;ly=e.clientY;stg.setPointerCapture(e.pointerId);stg.style.cursor='grabbing'});
+  stg.addEventListener('pointermove',function(e){if(!drag)return;ry+=(e.clientX-lx)*.6;rx-=(e.clientY-ly)*.6;lx=e.clientX;ly=e.clientY;setC()});
+  ['pointerup','pointercancel'].forEach(function(n2){stg.addEventListener(n2,function(){drag=false;stg.style.cursor='grab'})});
+  new IntersectionObserver(function(es){vis=es[0].isIntersecting}).observe(stg);
+  if(!rm)(function spin(){if(vis&&!drag){ry+=.35;setC()}requestAnimationFrame(spin)})();
+ }
 
-  /* --- reel lightbox --- */
-  var lb = document.getElementById('lightbox');
-  function openLB(){ lb.classList.add('open'); lb.setAttribute('aria-hidden','false'); }
-  function closeLB(){ lb.classList.remove('open'); lb.setAttribute('aria-hidden','true'); }
-  var wb=document.getElementById('watchBtn'); if(wb) wb.addEventListener('click', openLB);
-  var rp=document.getElementById('reelPlay'); if(rp) rp.addEventListener('click', openLB);
-  var lc=document.getElementById('lbClose'); if(lc) lc.addEventListener('click', closeLB);
-  if(lb) lb.addEventListener('click', function(e){ if(e.target===lb) closeLB(); });
-  addEventListener('keydown', function(e){ if(e.key==='Escape') closeLB(); });
+ /* keyboard toy */
+ var kb=document.getElementById('kb'),ko=document.getElementById('kout');
+ if(kb){
+  ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].forEach(function(row){var d=document.createElement('div');d.className='kr';
+   row.split('').forEach(function(c){var k=document.createElement('button');k.type='button';k.className='key';k.dataset.k=c;k.textContent=c;d.appendChild(k)});kb.appendChild(d)});
+  var sd=document.createElement('div');sd.className='kr';var sk=document.createElement('button');
+  sk.type='button';sk.className='key sp';sk.dataset.k=' ';sk.setAttribute('aria-label','Space');sd.appendChild(sk);kb.appendChild(sd);
+  function press(c){var el=kb.querySelector('[data-k="'+c+'"]');if(!el)return;el.classList.add('on');setTimeout(function(){el.classList.remove('on')},160);ko.textContent=(ko.textContent+c).slice(-24)}
+  kb.addEventListener('click',function(e){var k=e.target.closest('.key');if(k)press(k.dataset.k)});
+  addEventListener('keydown',function(e){var tg=e.target.tagName;if(tg==='TEXTAREA'||tg==='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;var c=e.key.length===1?e.key.toUpperCase():'';if(c)press(c)});
+ }
 
-  /* --- easter egg: click the logo 5× --- */
-  var brand = document.querySelector('.nav .brand');
-  var clicks = 0, lastT = 0;
-  function confettiPiece(){
-    var el = document.createElement('div');
-    el.className = 'floaty';
-    el.textContent = ['🎬','🎞️','✨','🎥','⭐'][Math.floor(Math.random()*5)];
-    el.style.position='fixed'; el.style.left=(window.innerWidth*(0.12+Math.random()*0.76))+'px';
-    el.style.top=(window.innerHeight*0.62)+'px'; el.style.zIndex=9999;
-    el.style.animation='floatUp '+(1.2+Math.random()*0.9)+'s ease-out forwards';
-    document.body.appendChild(el);
-    setTimeout(function(){ el.remove(); }, 2300);
-  }
-  if(brand){
-    brand.addEventListener('click', function(e){
-      var now = Date.now();
-      if(now-lastT > 1300){ clicks = 0; }
-      lastT = now; clicks++;
-      if(clicks >= 5){
-        e.preventDefault(); clicks = 0;
-        var toast = document.getElementById('toast');
-        toast.classList.add('show'); setTimeout(function(){ toast.classList.remove('show'); }, 1900);
-        for(var k=0;k<26;k++){ setTimeout(confettiPiece, k*40); }
-      }
-    });
-  }
+ /* copy link */
+ var c=document.getElementById('copy'),cl=c&&c.querySelector('.bl'),ct=0;
+ if(c){
+  function lab(t,ok){cl.textContent=t;c.classList.toggle('ok',!!ok);clearTimeout(ct);ct=setTimeout(function(){cl.textContent='Copy link for PC';c.classList.remove('ok')},2200)}
+  c.addEventListener('click',function(){var u='https://github.com/bugsfreeweb/MayanReelStudioApp/releases/latest';
+   try{navigator.clipboard.writeText(u).then(function(){lab('Link copied',1)},function(){lab('Copy failed')})}catch(e){lab('Copy failed')}});
+ }
 })();
-
 </script>
-<noscript><style>.hero h1 span,.hero-copy .rec,.hero-copy .lead,.hero-copy .actions,.hero-copy .metaline{opacity:1!important;transform:none!important}</style></noscript>
 <script>
 (function(){
-  "use strict";
-  var body=document.body;
-  var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var pre=document.getElementById('preload'), num=document.getElementById('leaderNum'), skip=document.getElementById('skipIntro');
-  var done=false, timer=null;
-  function finishIntro(){ if(done) return; done=true; body.classList.add('intro-done'); if(pre){ pre.classList.add('gone'); setTimeout(function(){ if(pre) pre.style.display='none'; }, 850); } }
-
-  if(reduced){ if(pre) pre.style.display='none'; finishIntro(); }
-  else {
-    var seq=[3,2,1], i=0;
-    timer=setInterval(function(){
-      i++;
-      if(i<seq.length){ if(num) num.textContent=seq[i]; }
-      else { clearInterval(timer); if(num) num.textContent='●'; setTimeout(finishIntro, 280); }
-    }, 640);
-    if(skip) skip.addEventListener('click', function(){ if(timer) clearInterval(timer); finishIntro(); });
-    setTimeout(finishIntro, 6500);
-  }
-  setTimeout(finishIntro, 7500); /* hard safety */
-
-  /* hero reel autoplay kick */
-  var hv=document.querySelector('.reel-video');
-  if(hv){ var pp=hv.play(); if(pp&&pp.catch) pp.catch(function(){}); }
-
-  /* trailer lightbox play/pause */
-  var lb=document.getElementById('lightbox'), lbv=document.getElementById('lbVideo');
-  if(lb && lbv){
-    new MutationObserver(function(){
-      if(lb.classList.contains('open')){ var q=lbv.play(); if(q&&q.catch) q.catch(function(){}); }
-      else { lbv.pause(); try{ lbv.currentTime=0; }catch(e){} }
-    }).observe(lb,{attributes:true,attributeFilter:['class']});
-  }
-
-  /* cursor ring + magnetic buttons */
-  var ring=document.getElementById('ring');
-  if(ring && matchMedia('(pointer:fine)').matches && !reduced){
-    body.classList.add('has-ring');
-    var rx=innerWidth/2, ry=innerHeight/2, tx=rx, ty=ry;
-    addEventListener('mousemove', function(e){ tx=e.clientX; ty=e.clientY; }, {passive:true});
-    (function loop(){ rx+=(tx-rx)*0.22; ry+=(ty-ry)*0.22; ring.style.transform='translate('+rx+'px,'+ry+'px) translate(-50%,-50%)'; requestAnimationFrame(loop); })();
-    document.querySelectorAll('a,button,.card,.showreel,.mini,.stage').forEach(function(el){
-      el.addEventListener('mouseenter',function(){ ring.classList.add('big'); });
-      el.addEventListener('mouseleave',function(){ ring.classList.remove('big'); });
-    });
-    document.querySelectorAll('.btn, .nav .cta').forEach(function(btn){
-      btn.addEventListener('mousemove',function(e){ var r=btn.getBoundingClientRect(); var mx=e.clientX-r.left-r.width/2; var my=e.clientY-r.top-r.height/2; btn.style.transform='translate('+(mx*0.16)+'px,'+(my*0.26)+'px)'; });
-      btn.addEventListener('mouseleave',function(){ btn.style.transform=''; });
-    });
-  }
-
-  /* glitch the wordmark occasionally */
-  var gold=document.querySelector('.hero h1 .gold-text');
-  if(gold && !reduced){ setInterval(function(){ gold.classList.add('glitch'); setTimeout(function(){ gold.classList.remove('glitch'); }, 380); }, 5200); }
-
-  /* film dust + scratches canvas */
-  var cv=document.getElementById('dust');
-  if(cv && !reduced){
-    var ctx=cv.getContext('2d'), W=0,H=0, parts=[];
-    function size(){ W=cv.width=innerWidth; H=cv.height=innerHeight; }
-    size(); addEventListener('resize', size);
-    for(var k=0;k<70;k++){ parts.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+0.3,vx:(Math.random()-.5)*0.3,vy:Math.random()*0.5+0.1,o:Math.random()*0.5+0.15}); }
-    var last=0;
-    (function draw(t){
-      requestAnimationFrame(draw);
-      if(t-last<42) return; last=t;
-      ctx.clearRect(0,0,W,H);
-      for(var j=0;j<parts.length;j++){ var p=parts[j]; p.x+=p.vx; p.y+=p.vy; if(p.y>H+4){ p.y=-4; p.x=Math.random()*W; } if(p.x<0)p.x=W; if(p.x>W)p.x=0; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.283); ctx.fillStyle='rgba(231,192,106,'+p.o+')'; ctx.fill(); }
-      if(Math.random()<0.05){ ctx.strokeStyle='rgba(255,255,255,'+(Math.random()*0.07+0.02)+')'; ctx.beginPath(); var sx=Math.random()*W; ctx.moveTo(sx,0); ctx.lineTo(sx+(Math.random()-.5)*20,H); ctx.stroke(); }
-    })(0);
-  }
-
-  /* subtle parallax on the grid layer */
-  var grid=document.querySelector('.grid-bg');
-  if(grid && !reduced){
-    addEventListener('scroll', function(){ grid.style.transform='translateY('+((window.scrollY||0)*0.06)+'px)'; }, {passive:true});
-  }
-  /* video gallery -> lightbox */
-  document.querySelectorAll('.vidcard').forEach(function(card){
-    var v=card.querySelector('video');
-    if(v){
-      card.addEventListener('mouseenter',function(){ var p=v.play(); if(p&&p.catch) p.catch(function(){}); });
-      card.addEventListener('mouseleave',function(){ v.pause(); try{v.currentTime=0;}catch(e){} });
-    }
-    card.addEventListener('click',function(){ if(lbv) lbv.src=card.getAttribute('data-src')||'assets/reel.mp4'; if(lb){ lb.classList.add('open'); lb.setAttribute('aria-hidden','false'); } });
-  });
-  var wb2=document.getElementById('watchBtn'), rp2=document.getElementById('reelPlay');
-  function openHero(){ if(lbv) lbv.src='assets/reel.mp4'; if(lb){ lb.classList.add('open'); lb.setAttribute('aria-hidden','false'); } }
-  if(wb2) wb2.addEventListener('click', openHero);
-  if(rp2) rp2.addEventListener('click', openHero);
-
-  /* ---- scroll "cut" transitions between sections (slice / crack) ---- */
-  var cut=document.getElementById('cutOverlay'), slicesWrap=document.getElementById('cutSlices'), appMain=document.getElementById('app');
-  if(slicesWrap){
-    for(var si=0; si<10; si++){ var sd=document.createElement('div'); sd.className='s '+(si%2?'down':'up'); sd.style.animationDelay=(si*36)+'ms'; slicesWrap.appendChild(sd); }
-  }
-  if(!reduced && cut){
-    var secList=[].slice.call(document.querySelectorAll('main > section'));
-    var cooling=false;
-    function playGlass(){
-      var g=document.getElementById('glass'), shardsWrap=document.getElementById('glassShards');
-      if(!g) return;
-      g.classList.remove('play');
-      var cx=520+(Math.random()*160-80), cy=440+(Math.random()*170-85);
-      g.style.setProperty('--gx',(cx/10)+'%'); g.style.setProperty('--gy',(cy/10)+'%');
-      if(shardsWrap){
-        while(shardsWrap.firstChild) shardsWrap.removeChild(shardsWrap.firstChild);
-        for(var s=0;s<18;s++){
-          var sh=document.createElement('div'); sh.className='shard';
-          sh.style.width=(26+Math.random()*90)+'px'; sh.style.height=(26+Math.random()*90)+'px';
-          sh.style.left=((cx/1000)*window.innerWidth+(Math.random()-0.5)*380)+'px';
-          sh.style.top=((cy/1000)*window.innerHeight+(Math.random()-0.5)*320)+'px';
-          sh.style.clipPath='polygon('+Math.floor(Math.random()*34)+'% 0, 100% '+Math.floor(18+Math.random()*48)+'%, '+Math.floor(Math.random()*40)+'% 100%)';
-          shardsWrap.appendChild(sh);
-          (function(sh){
-            var dx=(Math.random()-0.5)*320, dy=150+Math.random()*300, rot=(Math.random()-0.5)*280;
-            sh.style.transition='transform '+(0.6+Math.random()*0.5)+'s cubic-bezier(.2,.7,.2,1), opacity .5s ease';
-            requestAnimationFrame(function(){ sh.style.opacity='0.92'; sh.style.transform='translate('+dx+'px,'+dy+'px) rotate('+rot+'deg)'; });
-            setTimeout(function(){ sh.style.opacity='0'; }, 280+Math.random()*170);
-          })(sh);
-        }
-      }
-      g.classList.add('play');
-      if(appMain){ appMain.classList.remove('shake'); void appMain.offsetWidth; appMain.classList.add('shake'); }
-      setTimeout(function(){ g.classList.remove('play'); if(appMain) appMain.classList.remove('shake'); }, 1150);
-    }
-    function playCut(i){
-      if(cooling) return; cooling=true;
-      if(i%2===0){
-        cut.classList.add('active'); cut.classList.add('fx-slice');
-        setTimeout(function(){ cut.classList.remove('fx-slice'); cut.classList.remove('active'); cooling=false; }, 1000);
-      } else {
-        playGlass();
-        setTimeout(function(){ cooling=false; }, 1200);
-      }
-    }
-    function checkCuts(){
-      var line=window.innerHeight*0.62;
-      for(var i=0;i<secList.length;i++){
-        var s=secList[i], r=s.getBoundingClientRect();
-        var passed=(r.top<line && r.bottom>0);
-        if(passed && !s._cut){ s._cut=true; if(i>0) playCut(i); }
-        else if(!passed && r.top>line+80 && s._cut){ s._cut=false; }
-      }
-    }
-    addEventListener('scroll', checkCuts, {passive:true});
-  }
-  /* ---- polyglot: scramble rotator + multilingual ribbon ---- */
-  var polyWord=document.getElementById('polyWord'), polyLang=document.getElementById('polyLang'), polyMean=document.getElementById('polyMean');
-  if(polyWord){
-    var WORDS=[
-      {t:'সিনেমা',l:'বাংলা · Bengali',m:'cinema',p:'অআকখগঘচছজঝটঠডঢণতথদধনপফবভমযরলশষসহ'},
-      {t:'कहानी',l:'हिन्दी · Hindi',m:'story',p:'अआइईउकखगघचछजझटठडढतथदधनपफबभमयरलवशषसह'},
-      {t:'ভালোবাসা',l:'বাংলা · Bengali',m:'love',p:'অআকখগঘচছজঝটঠডঢণতথদধনপফবভমযরলশষসহ'},
-      {t:'दुनिया',l:'हिन्दी · Hindi',m:'the world',p:'अआइईउकखगघचछजझटठडढतथदधनपफबभमयरलवशषसह'},
-      {t:'சினிமா',l:'தமிழ் · Tamil',m:'cinema',p:'அஆஇஈஉகஙசஞடணதநபமயரலவழளறன'},
-      {t:'سينما',l:'العربية · Arabic',m:'cinema',p:'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'},
-      {t:'ਫਿਲਮ',l:'ਪੰਜਾਬੀ · Punjabi',m:'film',p:'ਅਆਇਈਉਕਖਗਘਚਛਜਝਟਠਡਢਣਤਥਦਧਨਪਫਬਭਮਯਰਲਵ'},
-      {t:'cinema',l:'English',m:'the movies',p:'ABCDEFGHIJKLMNOPQRSTUVWXYZ'}
-    ];
-    function scrambleWord(el,text,pool,dur){
-      var t0=performance.now(), n=text.length;
-      function tick(t){
-        var k=Math.min(1,(t-t0)/dur), rev=Math.floor(k*n), out='';
-        for(var i=0;i<n;i++){ out += (i<rev ? text.charAt(i) : pool.charAt(Math.floor(Math.random()*pool.length))); }
-        el.textContent=out;
-        if(k<1) requestAnimationFrame(tick); else el.textContent=text;
-      }
-      requestAnimationFrame(tick);
-    }
-    function showWord(idx){
-      var w=WORDS[((idx%WORDS.length)+WORDS.length)%WORDS.length];
-      polyWord.classList.remove('swap'); void polyWord.offsetWidth; polyWord.classList.add('swap');
-      if(reduced){ polyWord.textContent=w.t; } else { scrambleWord(polyWord,w.t,w.p,560); }
-      if(polyLang) polyLang.textContent=w.l;
-      if(polyMean) polyMean.textContent=w.m;
-    }
-    showWord(0);
-    var wi=0, polyTimer=null, polySec=document.getElementById('language');
-    if(!reduced && polySec){
-      new IntersectionObserver(function(es){ es.forEach(function(e){
-        if(e.isIntersecting && !polyTimer){ polyTimer=setInterval(function(){ wi++; showWord(wi); }, 2500); }
-        else if(!e.isIntersecting && polyTimer){ clearInterval(polyTimer); polyTimer=null; }
-      }); }, {threshold:0.25}).observe(polySec);
-    }
-    var wr=document.getElementById('wordRibbon');
-    if(wr){
-      var RL=['সিনেমা','कहानी','cinema','ভালোবাসা','दुनिया','திரைப்படம்','سينما','নমস্কার','नमस्ते','ਫਿਲਮ','Hello','🎬'];
-      var wh=''; for(var a=0;a<RL.length;a++){ wh+='<span class="w">'+RL[a]+'</span>'; }
-      wr.innerHTML=wh+wh;
-    }
-  }
-  /* ---- theme toggle with circular wipe ---- */
-  var rootEl=document.documentElement;
-  var themeBtn=document.getElementById('themeBtn');
-  var themeWipe=document.getElementById('themeWipe');
-  function applyTheme(t){ rootEl.setAttribute('data-theme',t); try{localStorage.setItem('mrs-theme',t);}catch(e){} if(themeBtn) themeBtn.setAttribute('aria-pressed', t==='light'?'true':'false'); }
-  if(themeBtn && themeWipe){
-    themeBtn.addEventListener('click', function(){
-      var cur=rootEl.getAttribute('data-theme')||'dark';
-      var next=cur==='light'?'dark':'light';
-      var r=themeBtn.getBoundingClientRect();
-      var wx=(r.left+r.width/2), wy=(r.top+r.height/2);
-      themeWipe.style.setProperty('--wipe-bg', next==='light'?'#F3EEE3':'#0A0B0D');
-      themeWipe.style.transition='none'; themeWipe.style.opacity='1';
-      themeWipe.style.clipPath='circle(0px at '+wx+'px '+wy+'px)';
-      void themeWipe.offsetWidth;
-      themeWipe.style.transition='clip-path .6s ease-in';
-      themeWipe.style.clipPath='circle(150% at '+wx+'px '+wy+'px)';
-      setTimeout(function(){ applyTheme(next); themeWipe.style.transition='opacity .35s ease'; themeWipe.style.opacity='0'; }, 600);
-      setTimeout(function(){ themeWipe.style.transition='none'; themeWipe.style.opacity='0'; }, 1000);
-    });
-  }
-
-  /* ---- mobile menu ---- */
-  var menuBtn=document.getElementById('menuBtn'), mobileMenu=document.getElementById('mobileMenu');
-  function closeMobile(){ if(mobileMenu) mobileMenu.classList.remove('open'); if(menuBtn){ menuBtn.classList.remove('open'); menuBtn.setAttribute('aria-expanded','false'); } document.body.style.overflow=''; }
-  if(menuBtn && mobileMenu){
-    menuBtn.addEventListener('click', function(){
-      var open=mobileMenu.classList.toggle('open');
-      menuBtn.classList.toggle('open', open);
-      menuBtn.setAttribute('aria-expanded', open?'true':'false');
-      document.body.style.overflow= open?'hidden':'';
-    });
-    mobileMenu.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', closeMobile); });
-    addEventListener('keydown', function(e){ if(e.key==='Escape'){ closeMobile(); } });
-  }
-
-  /* ---- tactile button ripple ---- */
-  if(!reduced){
-    document.querySelectorAll('.btn,.nav .cta,.menu-btn,.themebtn').forEach(function(b){
-      b.addEventListener('click', function(e){
-        var r=b.getBoundingClientRect(), d=Math.max(r.width,r.height)*1.6;
-        var rip=document.createElement('span'); rip.className='ripple';
-        rip.style.width=d+'px'; rip.style.height=d+'px';
-        rip.style.left=e.clientX+'px'; rip.style.top=e.clientY+'px';
-        document.body.appendChild(rip); setTimeout(function(){ rip.remove(); }, 650);
-      });
-    });
-  }
-
-  /* ---- apple keyboard toy ---- */
-  var kbd=document.getElementById('kbd');
-  if(kbd){
-    var layout=['Q','W','E','R','T','Y','U','I','O','P'], keyMap={};
-    layout.forEach(function(k){ var d=document.createElement('div'); d.className='key'; d.textContent=k; kbd.appendChild(d); keyMap[k]=d; });
-    var sp=document.createElement('div'); sp.className='key space'; sp.textContent='SPACE'; kbd.appendChild(sp); keyMap[' ']=sp;
-    function pressKey(k,on){ var el=keyMap[k]; if(el) el.classList.toggle('down',on); }
-    addEventListener('keydown', function(e){ var k=e.key; if(k.length===1) k=k.toUpperCase(); pressKey(k,true); });
-    addEventListener('keyup', function(e){ var k=e.key; if(k.length===1) k=k.toUpperCase(); pressKey(k,false); });
-    [].forEach.call(kbd.querySelectorAll('.key'), function(el){ el.addEventListener('click', function(){ el.classList.add('down'); setTimeout(function(){ el.classList.remove('down'); },120); }); });
-  }
+ var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ /* Repo snapshot: kept in the page so the graph draws before (and without) the GitHub API. */
+ var D={"files":[[".nojekyll",0],["README.md",1679],["apple-touch-icon.png",29914],["assets/cover.jpg",268129],["assets/mark.webp",3538],["assets/mayan-reel-mark.png",316700],["assets/mayan-reel-studio-logo.png",577452],["assets/reel-alt.mp4",2639556],["assets/reel.mp4",1244358],["assets/wordmark.webp",31014],["favicon-32.png",1945],["icon-192.png",33321],["index.html",110000]],
+ "commits":[{"sha":"85bc0d9","msg":"feat(cinema): LaMa model fill for burned-in text","date":"2026-11-29T10:00:00Z"},{"sha":"e5595da","msg":"feat(cinema): on-device OCR text detection","date":"2026-11-29T08:00:00Z"}],
+ "fetched":"site build","pushed":"2026-11-29T10:00:00Z"};
+ var CL=[
+  ['Edit picture','s',['Frame-accurate timeline','Multicam sync','Transitions','Masks and blend','3D transform','Speed ramps','Colour grading','Scopes','LUTs','HDR pipeline']],
+  ['Sound','s',['Mixer and EQ','VST3 host','Denoise','Beat detection','Voiceover capture']],
+  ['Titles and captions','s',['Automatic captions','Bengali captions','12 Indic languages','Subtitle editor','SRT and VTT','48 Bengali families','Font import']],
+  ['Clean up the frame','s',['Text removal','OCR detect','Fast fill','Model fill (LaMa)','Region boxes']],
+  ['3D and motion','s',['Motion Creator','Blender bridge']],
+  ['AI agent','s',['OpenAI-compatible key','Local model','Undoable edits']],
+  ['Export','s',['H.264 and H.265','ProRes','WebM','NVENC','Quick Sync','AMF','libx264','AI upscaling']],
+  ['Story to film','i',['Storyboard planner','Cast profiles']],
+  ['Generation','i',['Keyframe images','Image to video','Replicate video','Provider hub','Voice (local F5)','Bengali voice (IndicF5)','Music (ElevenLabs)']],
+  ['Publish','p',['YouTube','TikTok','Instagram','X','Webhook']]];
+ var XL=[['Frame-accurate timeline','Colour grading'],['Colour grading','Scopes'],['Colour grading','LUTs'],
+  ['Automatic captions','Bengali captions'],['Bengali captions','12 Indic languages'],['Bengali captions','Subtitle editor'],
+  ['Subtitle editor','SRT and VTT'],['48 Bengali families','Font import'],['Text removal','OCR detect'],['OCR detect','Region boxes'],
+  ['OCR detect','Fast fill'],['Region boxes','Model fill (LaMa)'],['Undoable edits','Frame-accurate timeline'],['AI agent','Automatic captions'],
+  ['Storyboard planner','Keyframe images'],['Keyframe images','Image to video'],['Image to video','Replicate video'],
+  ['Voice (local F5)','Bengali voice (IndicF5)'],['Music (ElevenLabs)','Image to video'],['Provider hub','Image to video'],
+  ['YouTube','Webhook'],['TikTok','YouTube']];
+ var N=[],L=[],ix={};
+ function add(id,l,st,r,x){var o={id:id,l:l,s:st,r:r,x:(Math.random()-.5)*300,y:(Math.random()-.5)*300,vx:0,vy:0,n:[],m:x||''};ix[id]=o;N.push(o);return o}
+ function lk(a,b,d){if(!ix[a]||!ix[b])return;L.push({a:ix[a],b:ix[b],d:d||60});ix[a].n.push(ix[b]);ix[b].n.push(ix[a])}
+ add('root','Mayan Reel Studio','s',12,'The whole studio: one app, offline.');
+ CL.forEach(function(c){add(c[0],c[0],c[1],7);lk('root',c[0],95);c[2].forEach(function(k){add(k,k,c[1],4);lk(c[0],k,48)})});
+ XL.forEach(function(e){lk(e[0],e[1],110)});
+ add('repo','Website repo','r',8,'github.com/bugsfreeweb/MayanReelStudioApp');lk('root','repo',120);
+ var dirs={};
+ D.files.forEach(function(f){var pa=f[0].split('/'),nm=pa[pa.length-1],id='f:'+f[0],par='repo';
+  if(pa.length>1){var d=pa[0];if(!dirs[d]){add('d:'+d,d+'/','r',6);lk('repo','d:'+d,55);dirs[d]=1}par='d:'+d}
+  add(id,nm,'r',3+Math.min(3,Math.log10(f[1]+10)/2),(f[1]/1024).toFixed(1)+' KB');lk(par,id,38)});
+ var CN=[];
+ function setCommits(cs){cs.slice(0,8).forEach(function(c,i){var id='c'+i,o=ix[id];if(!o){o=add(id,c.sha,'c',3.5);lk('repo',id,70);CN.push(o)}o.l=c.sha;o.m=c.msg;o.d=c.date})}
+ setCommits(D.commits);
+ var cv=document.getElementById('gc'),cx=cv.getContext('2d'),gv=document.getElementById('gv'),W=0,H=0,dpr=1,K=1,PX=0,PY=0,sel=null,hov=null,flt='all',q='',vis=false,drag=null,pan=null,alpha=1,P=[];
+ var COL={s:'#2FA7A0',i:'#F2A33A',p:'#8A8272',r:'#C9B79A',c:'#E5483A'};
+ function size(){var r=gv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+ function tick(){
+  var n=N.length,i,j,a,b,dx,dy,d2,f;
+  for(i=0;i<n;i++){a=N[i];for(j=i+1;j<n;j++){b=N[j];dx=a.x-b.x;dy=a.y-b.y;d2=dx*dx+dy*dy+30;
+   if(d2<90000){f=(a.r+b.r>16?1400:850)/d2*alpha;a.vx+=dx*f;a.vy+=dy*f;b.vx-=dx*f;b.vy-=dy*f}}}
+  L.forEach(function(l){dx=l.b.x-l.a.x;dy=l.b.y-l.a.y;var d=Math.sqrt(dx*dx+dy*dy)||1;f=(d-l.d)*.012*alpha;dx/=d;dy/=d;
+   l.a.vx+=dx*f*d*.06;l.a.vy+=dy*f*d*.06;l.b.vx-=dx*f*d*.06;l.b.vy-=dy*f*d*.06});
+  N.forEach(function(o){o.vx-=o.x*.0022*alpha*3;o.vy-=o.y*.0022*alpha*3;
+   if(o===drag){o.vx=o.vy=0;return}
+   o.vx*=.82;o.vy*=.82;
+   /* Clamp and recover. Without a speed limit 82 nodes piled near the origin hand each other enormous impulses and
+      the layout runs off to Infinity in a few hundred frames — an empty panel that still says "click any dot". */
+   if(!isFinite(o.vx)||!isFinite(o.vy)||!isFinite(o.x)||!isFinite(o.y)){o.vx=o.vy=0;o.x=(Math.random()-.5)*300;o.y=(Math.random()-.5)*300;return}
+   var mv=9;if(o.vx>mv)o.vx=mv;else if(o.vx<-mv)o.vx=-mv;if(o.vy>mv)o.vy=mv;else if(o.vy<-mv)o.vy=-mv;
+   o.x+=o.vx;o.y+=o.vy});
+  alpha=Math.max(.05,alpha*.992)}
+ function on(o){if(flt!=='all'&&o.s!==flt&&!(flt==='r'&&o.s==='c'))return false;if(q&&o.l.toLowerCase().indexOf(q)<0)return false;return true}
+ function near(o){return !hov&&!sel||(o===(hov||sel))||(hov||sel).n.indexOf(o)>=0}
+ function draw(ts){
+  cx.clearRect(0,0,W,H);cx.save();cx.translate(W/2+PX,H/2+PY);cx.scale(K,K);
+  var fo=hov||sel;
+  L.forEach(function(l){var hl=fo&&(l.a===fo||l.b===fo),dim=(fo&&!hl)||(!on(l.a)&&!on(l.b));
+   cx.strokeStyle=hl?'rgba(242,163,58,.75)':dim?'rgba(241,231,211,.04)':'rgba(241,231,211,.16)';
+   cx.lineWidth=(hl?1.6:1)/K;cx.beginPath();cx.moveTo(l.a.x,l.a.y);cx.lineTo(l.b.x,l.b.y);cx.stroke()});
+  if(!rm){P.forEach(function(p){var l=L[p.i],x=l.a.x+(l.b.x-l.a.x)*p.t,y=l.a.y+(l.b.y-l.a.y)*p.t;
+   cx.fillStyle='rgba(242,163,58,.9)';cx.shadowColor='#F2A33A';cx.shadowBlur=10;cx.beginPath();cx.arc(x,y,2/K+1,0,7);cx.fill();cx.shadowBlur=0})}
+  var pulse=.5+.5*Math.sin((ts||0)/420);
+  N.forEach(function(o){var ok=on(o)&&near(o),c=COL[o.s];cx.globalAlpha=ok?1:.14;
+   if(o.s==='i'||o.s==='c'){cx.fillStyle=c;cx.globalAlpha=(ok?.25:.05)*(rm?1:pulse+.3);cx.beginPath();cx.arc(o.x,o.y,o.r+5+pulse*3,0,7);cx.fill();cx.globalAlpha=ok?1:.14}
+   cx.fillStyle=c;if(ok&&o.r>=6){cx.shadowColor=c;cx.shadowBlur=16}
+   cx.beginPath();cx.arc(o.x,o.y,o.r,0,7);cx.fill();cx.shadowBlur=0;
+   if(o===sel||o===hov){cx.strokeStyle='#F1E7D3';cx.lineWidth=1.5/K;cx.beginPath();cx.arc(o.x,o.y,o.r+4,0,7);cx.stroke()}
+   var qm=q&&o.l.toLowerCase().indexOf(q)>=0;
+   if(ok&&(o.r>=6||o===sel||o===hov||qm||K>1.5||(fo&&near(o)&&fo!==o&&K>.8))){
+    cx.fillStyle='#F1E7D3';cx.font=(o.r>=7?'600 ':'400 ')+(12/Math.min(K,1.6))+'px Hind Siliguri,sans-serif';
+    cx.textAlign='center';cx.fillText(o.l,o.x,o.y+o.r+13/Math.min(K,1.6))}
+  });cx.globalAlpha=1;cx.restore()}
+ var raf=0,pt=0;
+ function loop(ts){raf=0;if(!vis)return;tick();
+  if(!rm){if(ts-pt>260&&P.length<16){pt=ts;P.push({i:(Math.random()*L.length)|0,t:0,sp:.008+Math.random()*.01})}
+   P.forEach(function(p){p.t+=p.sp});P=P.filter(function(p){return p.t<1})}
+  draw(ts);raf=requestAnimationFrame(loop)}
+ function go(){if(!raf&&vis)raf=requestAnimationFrame(loop)}
+ new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis){size();go()}}).observe(gv);
+ addEventListener('resize',function(){size();if(!vis||rm)draw(0)});
+ size();if(rm){for(var z=0;z<260;z++)tick();draw(0)}else{for(z=0;z<120;z++)tick();draw(0)}
+ /* Draw once immediately as well: on a throttled or background tab requestAnimationFrame can be paused, and an empty
+    panel that says "click any dot" is worse than a static graph. */
+ setTimeout(function(){size();draw(0)},600);
+ function w2(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left-W/2-PX)/K,(e.clientY-r.top-H/2-PY)/K]}
+ function hit(e){var m=w2(e),b2=null,bd=1e9;N.forEach(function(o){var dx=o.x-m[0],dy=o.y-m[1],d=Math.sqrt(dx*dx+dy*dy);if(d<o.r+7/K&&d<bd){bd=d;b2=o}});return b2}
+ cv.addEventListener('pointerdown',function(e){var h=hit(e);cv.setPointerCapture(e.pointerId);
+  if(h){drag=h;alpha=Math.max(alpha,.5);cv.dataset.m=0}else pan={x:e.clientX,y:e.clientY,px:PX,py:PY};cv.style.cursor='grabbing'});
+ cv.addEventListener('pointermove',function(e){
+  if(drag){var m=w2(e);drag.x=m[0];drag.y=m[1];cv.dataset.m=1;alpha=Math.max(alpha,.35)}
+  else if(pan){PX=pan.px+e.clientX-pan.x;PY=pan.py+e.clientY-pan.y}
+  else{var h=hit(e);if(h!==hov){hov=h;cv.style.cursor=h?'pointer':'grab'}}
+  if(rm||!vis)draw(0)});
+ function up(){if(drag&&cv.dataset.m!=='1')pick(drag);drag=null;pan=null;cv.style.cursor=hov?'pointer':'grab';if(rm)draw(0)}
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',function(){drag=null;pan=null});
+ cv.addEventListener('pointerleave',function(){hov=null});
+ cv.addEventListener('wheel',function(e){if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();zoom(e.deltaY<0?1.12:.9)},{passive:false});
+ function zoom(f){K=Math.max(.4,Math.min(3,K*f));if(rm||!vis)draw(0)}
+ document.getElementById('zi').onclick=function(){zoom(1.25)};
+ document.getElementById('zo').onclick=function(){zoom(.8)};
+ document.getElementById('zr').onclick=function(){K=1;PX=PY=0;sel=null;info();if(rm||!vis)draw(0)};
+ document.getElementById('gq').addEventListener('input',function(e){q=e.target.value.trim().toLowerCase();if(rm)draw(0)});
+ document.querySelectorAll('.chip2').forEach(function(b){b.addEventListener('click',function(){flt=b.dataset.f;
+  document.querySelectorAll('.chip2').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});if(rm)draw(0)})});
+ var STN={s:'Shipped',i:'In progress',p:'Planned',r:'Website file',c:'Commit'};
+ function pick(o){sel=o;info();alpha=Math.max(alpha,.3);if(rm)draw(0)}
+ function info(){var el=document.getElementById('sel');
+  if(!sel){el.innerHTML='<h3>Select a node</h3><p>Click any dot to see its status and what it connects to.</p>';return}
+  el.innerHTML='';var h=document.createElement('h3');h.textContent=sel.l;
+  var p=document.createElement('p');p.textContent=STN[sel.s]+(sel.m?' · '+sel.m:'')+(sel.d?' · '+ago(sel.d):'');
+  var nb=document.createElement('div');nb.className='nb';
+  sel.n.slice(0,14).forEach(function(o){var b=document.createElement('button');b.type='button';b.textContent=o.l;b.onclick=function(){pick(o)};nb.appendChild(b)});
+  el.appendChild(h);el.appendChild(p);el.appendChild(nb)}
+ function ago(d){var s=Math.max(0,(Date.now()-new Date(d))/1000);if(s<90)return 'just now';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';return Math.round(s/86400)+' d ago'}
+ function feed(){var u=document.getElementById('act');u.innerHTML='';CN.forEach(function(o){var li=document.createElement('li'),b=document.createElement('button');b.type='button';
+  var c=document.createElement('code');c.textContent=o.l;var e=document.createElement('em');e.textContent=o.m;var sm=document.createElement('small');sm.textContent=ago(o.d);
+  b.appendChild(c);b.appendChild(e);b.appendChild(sm);b.onclick=function(){pick(o)};li.appendChild(b);u.appendChild(li)})}
+ function stats(){var c={s:0,i:0,p:0};N.forEach(function(o){if(c[o.s]!==undefined)c[o.s]++});var t=c.s+c.i+c.p;
+  document.getElementById('s1').textContent=N.length;document.getElementById('s2').textContent=L.length;
+  document.getElementById('s3').textContent=Math.round(c.s/t*100)+'%'}
+ var lv=document.getElementById('lv'),liveOk=false;
+ function badge(){lv.className='live'+(liveOk?' on':'');lv.textContent=liveOk?'Live · synced with GitHub':'Snapshot · '+D.fetched+' · pushed '+ago(D.pushed)}
+ function sync(){if(document.hidden||!vis)return;
+  fetch('https://api.github.com/repos/bugsfreeweb/MayanReelStudioApp/commits?per_page=8')
+   .then(function(r){if(!r.ok)throw 0;return r.json()})
+   .then(function(d){setCommits(d.map(function(x){return{sha:x.sha.slice(0,7),msg:x.commit.message.split('\n')[0].slice(0,90),date:x.commit.author.date}}));
+    D.pushed=d[0].commit.author.date;liveOk=true;feed();badge();if(sel)info()}).catch(function(){})}
+ feed();stats();badge();sync();setInterval(sync,300000);setInterval(function(){feed();badge()},30000);
+})();
+</script>
+<script>
+/* The download card tells the truth: ask GitHub for the latest release and use the real file names and sizes.
+   If the API is unreachable (offline, rate limit) the static values already in the markup stay as they are. */
+(function(){
+ fetch('https://api.github.com/repos/bugsfreeweb/MayanReelStudioApp/releases/latest',{headers:{accept:'application/vnd.github+json'}})
+  .then(function(r){if(!r.ok)throw 0;return r.json()})
+  .then(function(d){
+   var ver=(d.tag_name||'').replace(/^v/,'');if(!ver)return;
+   var setup=null,portable=null;
+   (d.assets||[]).forEach(function(a){if(/-x64\.exe$/.test(a.name))setup=a;if(/portable\.exe$/.test(a.name))portable=a});
+   set('rv',ver);set('relver',ver);set('fver',ver);
+   if(d.published_at){var pd=new Date(d.published_at);
+    set('rdate','published '+pd.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}))}
+   if(setup){
+    var mb=Math.round(setup.size/1048576);
+    set('rsize',mb+' MB · installer');
+    set('relsize',mb+' MB');
+    var a1=document.getElementById('dlSetup');if(a1)a1.href=setup.browser_download_url;
+   }
+   if(portable){var a2=document.getElementById('dlPortable');if(a2)a2.href=portable.browser_download_url}
+  }).catch(function(){});
+ function set(id,v){var el=document.getElementById(id);if(el)el.textContent=v}
 })();
 </script>
 </body>
