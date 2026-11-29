@@ -19,6 +19,8 @@ Bengali first-class, nothing uploaded, MIT licensed.
 
 ![The studio mapped as a living graph: every panel, pipeline stage and site file, shaded by what ships today](assets/readme/map.jpg)
 
+![The closing seal: the gold emblem, floating inside counter-rotating rings with a masked gold sweep across the artwork](assets/readme/seal.jpg)
+
 > These are real renders of the page, not mockups: a script scrolls the built site and captures it. The
 > editor panel inside the page is drawn in HTML and captioned as a reconstruction — the picture inside it
 > is a real export from the app.

@@ -29,6 +29,16 @@
 "downloadUrl":"https://github.com/bugsfreeweb/MayanReelStudioApp/releases/latest",
 "publisher":{"@type":"Organization","name":"Bugsfree Studio"}}
 </script>
+<script>
+/* Fail-open first: if any later script throws, the intro is removed, scrolling is unlocked and every
+   pre-hidden element is shown. A broken flourish must never cost the reader the page. */
+addEventListener('error',function(){
+ document.body&&document.body.classList.add('go');
+ ['.leader','.lb'].forEach(function(s){document.querySelectorAll(s).forEach(function(e){e.remove()})});
+ document.querySelectorAll('.rv').forEach(function(e){e.classList.add('in');e.classList.remove('pre')});
+ document.documentElement.style.overflow='auto';
+});
+</script>
 <style>
 :root{--bg:#070605;--panel:#100E0C;--panel2:#171411;--line:#2A241E;--bone:#F1E7D3;--mute:#A09584;--amber:#F2A33A;--teal:#2FA7A0;--red:#E5483A;
 --disp:'Bodoni Moda','Noto Serif Bengali',serif;--body:'Hind Siliguri',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;color-scheme:dark}
@@ -460,6 +470,53 @@ summary{transition:color .2s}summary:hover{color:var(--amber)}
 .cells div,.gcard,.mini,.pbox,.rel{transition:border-color .3s,transform .35s cubic-bezier(.2,.7,.2,1)}
 .cells div:hover,.gcard:hover,.mini:hover,.pbox:hover{border-color:rgba(242,163,58,.4);transform:translateY(-2px)}
 
+
+/* the title card answers a font change, so the playground never looks like a screenshot */
+@keyframes cardPop{0%{transform:translateY(6px) scale(.985);opacity:.35;filter:blur(2px)}100%{transform:none;opacity:1;filter:none}}
+.frame.pop textarea{animation:cardPop .45s cubic-bezier(.2,.7,.2,1) both}
+.frame{transition:border-color .4s}
+.frame:hover{border-color:rgba(242,163,58,.45)}
+/* ── the seal: a big animated emblem above the footer ────────────────────────────────────────────────── */
+.seal{position:relative;padding:clamp(56px,9vw,110px) 0 clamp(30px,5vw,60px);display:grid;place-items:center;overflow:hidden;text-align:center}
+.seal .halo{position:absolute;width:min(78vw,720px);aspect-ratio:1;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle,rgba(242,163,58,.20),rgba(242,163,58,.05) 42%,transparent 66%);
+ filter:blur(6px);animation:haloBreathe 7s ease-in-out infinite}
+@keyframes haloBreathe{0%,100%{transform:scale(.94);opacity:.55}50%{transform:scale(1.06);opacity:1}}
+.seal .ring2{position:absolute;width:min(64vw,560px);aspect-ratio:1;border-radius:50%;pointer-events:none;
+ border:1px solid rgba(242,163,58,.28);border-top-color:rgba(242,163,58,.75);border-right-color:transparent;
+ animation:ringSpin 14s linear infinite}
+.seal .ring2.b{width:min(52vw,450px);border-top-color:transparent;border-left-color:rgba(47,167,160,.5);
+ animation:ringSpin 9s linear infinite reverse}
+@keyframes ringSpin{to{transform:rotate(360deg)}}
+.seal .noscript{position:absolute;inset:0;border-radius:50%;pointer-events:none;
+ background:conic-gradient(from 0deg,transparent 0 62%,rgba(255,233,176,.16) 76%,transparent 88%);
+ mix-blend-mode:screen;animation:ringSpin 6s linear infinite}
+.seal figure{position:relative;margin:0;display:grid;place-items:center;perspective:800px}
+.seal img{height:clamp(120px,20vw,222px);width:auto;display:block;transform-style:preserve-3d;
+ transform:rotateX(var(--sx,0deg)) rotateY(var(--ry2,0deg));
+ filter:drop-shadow(0 18px 46px rgba(242,163,58,.35));animation:sealFloat 6.5s ease-in-out infinite;
+ transition:filter .5s}
+@keyframes sealFloat{0%,100%{translate:0 -6px}50%{translate:0 6px}}
+/* the gold sweep: a bright band crossing the emblem, masked to the artwork itself */
+.seal .sheen{position:relative}
+.seal .sheen::after{content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(105deg,transparent 38%,rgba(255,248,225,.75) 50%,transparent 62%);
+ background-size:280% 100%;mix-blend-mode:screen;
+ -webkit-mask-image:url(assets/wordmark.webp);mask-image:url(assets/wordmark.webp);
+ -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+ -webkit-mask-position:center;mask-position:center;
+ -webkit-mask-size:contain;mask-size:contain;
+ animation:sheenSweep 5.5s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes sheenSweep{0%,55%{background-position:180% 0}100%{background-position:-80% 0}}
+.seal .cap{margin-top:clamp(20px,3vw,34px);max-width:52ch;color:var(--mute);font-size:.96rem}
+.seal .cap b{color:var(--bone);font-weight:600}
+.seal .count{margin-top:10px;font:500 .76rem var(--mono);letter-spacing:.22em;text-transform:uppercase;color:rgba(242,163,58,.75)}
+@media (prefers-reduced-motion:reduce){
+ .seal .ring2,.seal .noscript,.seal .sheen::after{animation:none}
+ .seal img{animation-duration:11s}
+ .seal .halo{animation:none;opacity:.8}
+}
+
 @media (prefers-reduced-motion:reduce){
  .grain,.mq div,.ring i,.btn.g .bi::after{animation:none}
  .lb{transition:none}html{scroll-behavior:auto}.scene g{transition:none}
@@ -544,7 +601,7 @@ summary{transition:color .2s}summary:hover{color:var(--amber)}
     <div class="th" data-n="intro-A" style="background:linear-gradient(135deg,#14575A,#D98A3A)"></div>
     <div class="th" data-n="B-roll 02" style="background:linear-gradient(135deg,#2A1F14,#F2A33A)"></div>
     <div class="th" data-n="temple" style="background:linear-gradient(135deg,#06222A,#2FA7A0)"></div></div>
-   <div class="mon"><div class="pic"></div><video id="mvid" muted loop playsinline preload="metadata" src="assets/reel.mp4"></video><span class="tc tcb" id="rec">● REC</span><div class="bars"></div><div class="bars b"></div><div class="sub" id="sub" lang="bn">আলো, ক্যামেরা, অ্যাকশন</div></div>
+   <div class="mon"><div class="pic"></div><video id="mvid" muted loop playsinline autoplay preload="metadata" src="assets/reel.mp4"></video><span class="tc tcb" id="rec">● REC</span><div class="bars"></div><div class="bars b"></div><div class="sub" id="sub" lang="bn">আলো, ক্যামেরা, অ্যাকশন</div></div>
    <div class="insp"><span>Colour grade</span>
     <div class="sl"><span>Exposure</span><i style="--w:55%"></i></div>
     <div class="sl"><span>Contrast</span><i style="--w:72%"></i></div>
@@ -638,8 +695,8 @@ summary{transition:color .2s}summary:hover{color:var(--amber)}
  <h2>See the studio move.</h2>
  <p class="lede">Two looks, rendered the way you will: lights, camera, grade, title and sound. Press play for the full cut.</p>
  <div class="reels">
-  <button class="reel" type="button" data-v="assets/reel.mp4" aria-label="Play the cinematic brand reel"><video muted loop playsinline preload="metadata" src="assets/reel.mp4"></video><span class="rec">REC</span><span class="pl"></span><div><strong>Cinematic brand reel</strong><small>lights · grade · title</small></div></button>
-  <button class="reel" type="button" data-v="assets/reel-alt.mp4" aria-label="Play the futuristic workflow reel"><video muted loop playsinline preload="metadata" src="assets/reel-alt.mp4"></video><span class="rec">REC</span><span class="pl"></span><div><strong>Futuristic workflow</strong><small>3D · motion · render</small></div></button>
+  <button class="reel" type="button" data-v="assets/reel.mp4" aria-label="Play the cinematic brand reel"><video muted loop playsinline autoplay preload="metadata" src="assets/reel.mp4"></video><span class="rec">REC</span><span class="pl"></span><div><strong>Cinematic brand reel</strong><small>lights · grade · title</small></div></button>
+  <button class="reel" type="button" data-v="assets/reel-alt.mp4" aria-label="Play the futuristic workflow reel"><video muted loop playsinline autoplay preload="metadata" src="assets/reel-alt.mp4"></video><span class="rec">REC</span><span class="pl"></span><div><strong>Futuristic workflow</strong><small>3D · motion · render</small></div></button>
  </div>
 </div></section>
 
@@ -735,6 +792,18 @@ summary{transition:color .2s}summary:hover{color:var(--amber)}
   <a class="btn g" href="https://github.com/bugsfreeweb/MayanReelStudio"><span class="bi"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 00-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 015.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.8.56A11.5 11.5 0 0012 .5z"/></svg></span><span>Read the source</span></a>
  </div>
 </div></section>
+<section class="seal" aria-label="Mayan Reel Studio">
+ <div class="halo" aria-hidden="true"></div>
+ <div class="ring2" aria-hidden="true"></div>
+ <div class="ring2 b" aria-hidden="true"></div>
+ <div class="noscript" aria-hidden="true"></div>
+ <figure id="sealFig">
+  <div class="sheen"><img id="sealImg" src="assets/wordmark.webp" alt="Mayan Reel Studio" width="300" height="239"></div>
+ </figure>
+ <p class="cap">One studio, <b>48 Bengali families</b>, hardware encoding and an agent that edits with you — all of it on your own machine.</p>
+ <p class="count" id="sealVersion">1.1.32 · MIT · Windows 10 / 11</p>
+</section>
+
 </main>
 
 <footer><div class="wrap">
@@ -763,11 +832,18 @@ summary{transition:color .2s}summary:hover{color:var(--amber)}
  try{sessionStorage.setItem('mrs-intro','1')}catch(e){}
  function toast(m){if(!tz)return;tz.textContent=m||'Rolling! 🎬';tz.classList.add('on');setTimeout(function(){tz.classList.remove('on')},2200)}
  function end(){if(done)return;done=true;ld.classList.add('off');setTimeout(function(){b.classList.add('go');toast()},rm?0:340)}
- if(skipIntro){ld.remove();document.querySelectorAll('.lb').forEach(function(e){e.remove()});b.classList.add('go')}else{
-  var iv=setInterval(function(){n--;if(n<1){clearInterval(iv);end()}else cd.textContent=n},600);
+ var skipBtn=document.getElementById('skip');
+ if(skipBtn)skipBtn.addEventListener('click',end);
+ if(skipIntro){
+  /* Remove the intro, listener already attached. (Removing it first and then looking the button up is what
+     broke every interactive feature on a second visit: the null handler threw and nothing below it ran.) */
+  if(ld&&ld.parentNode)ld.parentNode.removeChild(ld);
+  document.querySelectorAll('.lb').forEach(function(e){if(e.parentNode)e.parentNode.removeChild(e)});
+  b.classList.add('go');
+ }else{
+  var iv=setInterval(function(){n--;if(n<1){clearInterval(iv);end()}else if(cd)cd.textContent=n},600);
   setTimeout(function(){if(!done)end()},4500);
  }
- document.getElementById('skip').addEventListener('click',end);
 
  /* nav shade + film scene parallax */
  var nav=document.getElementById('nav'),sc=document.querySelector('.scene'),ye=document.getElementById('sy')||null;
@@ -782,23 +858,55 @@ summary{transition:color .2s}summary:hover{color:var(--amber)}
  function p2(v){return(v<10?'0':'')+v}
  function lv(){if(!liveEl)return;var f=Math.floor((Date.now()-t0)/1000*24),s=Math.floor(f/24);
   liveEl.textContent='00:'+p2(Math.floor(s/60)%60)+':'+p2(s%60)+':'+p2(f%24)}
- if(!rm)setInterval(lv,90);else lv();
+ setInterval(lv,90);lv();
 
  /* editor scrub */
  var mvid=document.getElementById('mvid'),ui=document.getElementById('ui'),tl=document.getElementById('tl'),utc=document.getElementById('utc'),sub=document.getElementById('sub');
  var lines=['আলো, ক্যামেরা, অ্যাকশন','Lights, camera, action','सिनेमा की दुनिया','சினிமா நேரம்','চিরকুটে ভালোবাসা'],last=-1;
- function scrub(){
-  if(!ui)return;
-  var r=ui.getBoundingClientRect(),h=innerHeight,p=(h-r.top)/(h+r.height*.4);
-  p=Math.max(0,Math.min(1,p));
+ function paint(p){
   if(tl)tl.style.setProperty('--p',p);
-  var f=Math.round(p*24*20),s=Math.floor(f/24);
-  if(utc)utc.textContent='00:00:'+p2(s)+':'+p2(f%24);
-  if(mvid&&mvid.duration&&mvid.readyState>1){mvid.currentTime=Math.min(mvid.duration-.05,p*mvid.duration)}
+  var f=Math.round(p*mvid.duration*24),s=Math.floor(f/24);
+  if(utc)utc.textContent='00:00:'+p2(s%60)+':'+p2(f%24);
   var i=Math.min(lines.length-1,Math.floor(p*lines.length));
   if(i!==last&&sub){last=i;sub.textContent=lines[i]}
  }
- addEventListener('scroll',scrub,{passive:true});addEventListener('resize',scrub);scrub();
+ /* The monitor behaves like a player: it plays while the panel is on screen and the timeline playhead,
+    the timecode and the subtitle line all follow the picture. Scrolling seeks only while it is paused,
+    so the two never fight over currentTime. */
+ var rafId=0,panelVisible=false;
+ function follow(){
+  rafId=0;
+  if(!mvid||!mvid.duration)return;
+  paint(mvid.currentTime/mvid.duration);
+  if(panelVisible&&!mvid.paused)rafId=requestAnimationFrame(follow);
+ }
+ if(mvid){
+  mvid.loop=true;
+  mvid.muted=true;
+  new IntersectionObserver(function(es){
+   panelVisible=es[0].isIntersecting;
+   if(panelVisible){mvid.play().catch(function(){});if(!rafId)rafId=requestAnimationFrame(follow)}
+   else{mvid.pause()}
+  },{threshold:.25}).observe(ui||mvid);
+  mvid.addEventListener('play',function(){if(!rafId)rafId=requestAnimationFrame(follow)});
+  mvid.addEventListener('pause',function(){if(rafId){cancelAnimationFrame(rafId);rafId=0}});
+  mvid.addEventListener('loadedmetadata',function(){paint(mvid.currentTime/mvid.duration)});
+  if(ui){ui.style.cursor='pointer';ui.title='Click to play or pause';
+   ui.addEventListener('click',function(e){
+    if(e.target.closest('a,button'))return;
+    if(mvid.paused){mvid.play().catch(function(){})}else{mvid.pause()}
+   });
+  }
+ }
+ function scrub(){
+  if(!ui||!mvid||!mvid.duration||mvid.readyState<1)return;
+  if(!mvid.paused)return;           /* playing: playback owns the playhead */
+  var r=ui.getBoundingClientRect(),h=innerHeight,p=(h-r.top)/(h+r.height*.4);
+  p=Math.max(0,Math.min(1,p));
+  mvid.currentTime=Math.min(mvid.duration-.05,Math.max(0,p*mvid.duration));
+  paint(p);
+ }
+ addEventListener('scroll',scrub,{passive:true});addEventListener('resize',scrub);
 
  /* count-up stats */
  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);
@@ -834,7 +942,9 @@ summary{transition:color .2s}summary:hover{color:var(--amber)}
   t.style.fontFamily="'Hind Siliguri',sans-serif";
   fnt.addEventListener('click',function(e){var x=e.target.closest('button');if(!x)return;
    fnt.querySelectorAll('button').forEach(function(y){y.setAttribute('aria-pressed','false')});
-   x.setAttribute('aria-pressed','true');t.style.fontFamily=x.dataset.f+',sans-serif'});
+   x.setAttribute('aria-pressed','true');t.style.fontFamily=x.dataset.f+',sans-serif';
+   var fr=document.querySelector('.frame');
+   if(fr){fr.classList.remove('pop');void fr.offsetWidth;fr.classList.add('pop')}});
   fnt.querySelectorAll('button').forEach(function(x){var sp=document.createElement('span');sp.lang='bn';sp.textContent='অআকখ';
    sp.style.cssText='margin-left:8px;font-family:'+x.dataset.f+',sans-serif';x.appendChild(sp)});
   t.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault()}});
@@ -842,24 +952,31 @@ summary{transition:color .2s}summary:hover{color:var(--amber)}
 
  /* polyglot */
  var words=[['সিনেমা','bn'],['सिनेमा','hi'],['சினிமா','ta'],['سينما','ar'],['cinema','en']],wi=0,big=document.getElementById('big');
- if(big&&!rm)setInterval(function(){big.style.opacity=0;setTimeout(function(){wi=(wi+1)%words.length;big.textContent=words[wi][0];big.lang=words[wi][1];big.style.opacity=1},300)},2400);
+ if(big)setInterval(function(){big.style.opacity=0;setTimeout(function(){wi=(wi+1)%words.length;big.textContent=words[wi][0];big.lang=words[wi][1];big.style.opacity=1},300)},2400);
 
  /* reels */
- var modal=document.getElementById('modal'),mv=document.getElementById('mv'),mn=document.getElementById('mn'),lastBtn=null;
- function closeM(){modal.hidden=true;mv.pause();mv.removeAttribute('src');mv.load();if(lastBtn)lastBtn.focus()}
+ var modal=document.getElementById('modal'),mv=document.getElementById('mv'),mn=document.getElementById('mn'),mx=document.getElementById('mx'),lastBtn=null;
+ function closeM(){if(!modal)return;modal.hidden=true;if(mv){mv.pause();mv.removeAttribute('src');mv.load()}if(lastBtn)lastBtn.focus()}
  document.querySelectorAll('.reel').forEach(function(r){
-  r.addEventListener('click',function(){lastBtn=r;mn.textContent='Rolling! 🎬';mv.src=r.dataset.v;modal.hidden=false;document.getElementById('mx').focus();mv.play().catch(function(){})});
+  r.addEventListener('click',function(){if(!modal||!mv)return;lastBtn=r;mn&&(mn.textContent='Rolling! 🎬');mv.src=r.dataset.v;modal.hidden=false;mx&&mx.focus();mv.play().catch(function(){})});
   r.addEventListener('pointermove',function(e){var q=r.getBoundingClientRect();r.style.setProperty('--x',(e.clientX-q.left)+'px');r.style.setProperty('--y',(e.clientY-q.top)+'px')});
  });
- if(mv)mv.addEventListener('error',function(){mn.textContent='This reel could not be played in your browser.'});
- document.getElementById('mx').addEventListener('click',closeM);
- modal.addEventListener('click',function(e){if(e.target===modal)closeM()});
+ if(mv)mv.addEventListener('error',function(){mn&&(mn.textContent='This reel could not be played in your browser.')});
+ if(mx)mx.addEventListener('click',closeM);
+ if(modal)modal.addEventListener('click',function(e){if(e.target===modal)closeM()});
  addEventListener('keydown',function(e){if(e.key==='Escape'&&modal&&!modal.hidden)closeM()});
 
  /* reel previews play on screen */
- var rio=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting&&!rm)v.play().catch(function(){});else v.pause()})},{threshold:.35});
- document.querySelectorAll('.reel video').forEach(function(v){rio.observe(v);
+ var rio=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;
+  if(e.isIntersecting)v.play().catch(function(){});else v.pause()})},{threshold:.35});
+ var reels=[].slice.call(document.querySelectorAll('.reel video'));
+ reels.forEach(function(v){rio.observe(v);
   v.parentNode.addEventListener('mouseenter',function(){v.play().catch(function(){})})});
+ /* Start them explicitly as well: the autoplay attribute alone left them on their first frame in testing,
+    and a demo clip that never moves is the one thing this section cannot afford. Muted, so no policy blocks it. */
+ function playReels(){reels.forEach(function(v){if(v.paused)v.play().catch(function(){})})}
+ playReels();addEventListener('load',playReels);
+ if(document.readyState==='complete')playReels();
 
  /* glass box */
  var cube=document.getElementById('cube'),stg=document.getElementById('stage'),rx=-20,ry=30,drag=false,lx=0,ly=0,vis=false;
@@ -869,7 +986,7 @@ summary{transition:color .2s}summary:hover{color:var(--amber)}
   stg.addEventListener('pointermove',function(e){if(!drag)return;ry+=(e.clientX-lx)*.6;rx-=(e.clientY-ly)*.6;lx=e.clientX;ly=e.clientY;setC()});
   ['pointerup','pointercancel'].forEach(function(n2){stg.addEventListener(n2,function(){drag=false;stg.style.cursor='grab'})});
   new IntersectionObserver(function(es){vis=es[0].isIntersecting}).observe(stg);
-  if(!rm)(function spin(){if(vis&&!drag){ry+=.35;setC()}requestAnimationFrame(spin)})();
+  (function spin(){if(vis&&!drag){ry+=rm?.12:.35;setC()}requestAnimationFrame(spin)})();
  }
 
  /* keyboard toy */
@@ -891,6 +1008,26 @@ summary{transition:color .2s}summary:hover{color:var(--amber)}
   c.addEventListener('click',function(){var u='https://github.com/bugsfreeweb/MayanReelStudioApp/releases/latest';
    try{navigator.clipboard.writeText(u).then(function(){lab('Link copied',1)},function(){lab('Copy failed')})}catch(e){lab('Copy failed')}});
  }
+
+ /* ── the seal ────────────────────────────────────────────────────────────────────────────────────────
+    A big emblem above the footer that is genuinely alive: it floats, two rings counter-rotate, a gold
+    sweep crosses the artwork through an alpha mask, and the whole mark tilts toward the pointer. */
+ (function seal(){
+  var fig=document.getElementById('sealFig'),img=document.getElementById('sealImg');
+  if(!fig||!img||rm)return;
+  if(matchMedia('(pointer:fine)').matches){
+   fig.addEventListener('pointermove',function(e){
+    var r=fig.getBoundingClientRect();
+    img.style.setProperty('--ry2',((e.clientX-r.left)/r.width-.5)*18+'deg');
+    img.style.setProperty('--sx',((e.clientY-r.top)/r.height-.5)*-12+'deg');
+    img.style.filter='drop-shadow(0 26px 60px rgba(242,163,58,.6))';
+   });
+   fig.addEventListener('pointerleave',function(){
+    img.style.setProperty('--ry2','0deg');img.style.setProperty('--sx','0deg');
+    img.style.filter='';
+   });
+  }
+ })();
 
  /* ── effects: ripples, magnetic primaries, entrance reveals ─────────────────────────────────
     Ported from the cinematic redesign so the merged page keeps the feel it was designed with.
@@ -922,7 +1059,8 @@ summary{transition:color .2s}summary:hover{color:var(--amber)}
            '.board','.scn li','.rel','.side .gcard','.reel','.frame','.fonts','.sixth'];
   var els=[];
   sel.forEach(function(q){document.querySelectorAll(q).forEach(function(el){if(els.indexOf(el)<0)els.push(el)})});
-  if(!('IntersectionObserver' in window)||rm){return}
+  if(rm){return}                                    /* nothing is pre-hidden for a reduced-motion reader */
+  if(!('IntersectionObserver' in window)){return}
   els.forEach(function(el){el.classList.add('rv')});
   var pending=els.slice(), revealed=0, watchdog=0;
   function reveal(el){
@@ -1111,6 +1249,7 @@ summary{transition:color .2s}summary:hover{color:var(--amber)}
    var setup=null,portable=null;
    (d.assets||[]).forEach(function(a){if(/-x64\.exe$/.test(a.name))setup=a;if(/portable\.exe$/.test(a.name))portable=a});
    set('rv',ver);set('relver',ver);set('fver',ver);
+   var sv=document.getElementById('sealVersion');if(sv)sv.textContent=ver+' · MIT · Windows 10 / 11';
    if(d.published_at){var pd=new Date(d.published_at);
     set('rdate','published '+pd.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}))}
    if(setup){
