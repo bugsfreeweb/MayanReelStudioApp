@@ -891,10 +891,21 @@ summary{transition:color .2s}summary:hover{color:var(--amber)}
   mvid.addEventListener('play',function(){if(!rafId)rafId=requestAnimationFrame(follow)});
   mvid.addEventListener('pause',function(){if(rafId){cancelAnimationFrame(rafId);rafId=0}});
   mvid.addEventListener('loadedmetadata',function(){paint(mvid.currentTime/mvid.duration)});
+  /* Start it explicitly, and keep trying until the element is really playable: an early play() can be
+     dropped while the file is still being probed, and the observer only ever pauses it when it leaves the
+     screen — so playback never depends on an observer firing. */
+  var userPaused=false;
+  function startMonitor(){
+   if(!mvid||userPaused||!mvid.paused)return;
+   if(mvid.readyState>=2){mvid.play().catch(function(){})}
+  }
+  ['loadeddata','canplay','canplaythrough'].forEach(function(ev){mvid.addEventListener(ev,startMonitor)});
+  startMonitor();setTimeout(startMonitor,900);setTimeout(startMonitor,2600);
+  addEventListener('pointerdown',function(){if(mvid.paused&&!userPaused)startMonitor()},{once:true});
   if(ui){ui.style.cursor='pointer';ui.title='Click to play or pause';
    ui.addEventListener('click',function(e){
     if(e.target.closest('a,button'))return;
-    if(mvid.paused){mvid.play().catch(function(){})}else{mvid.pause()}
+    if(mvid.paused){userPaused=false;mvid.play().catch(function(){})}else{userPaused=true;mvid.pause()}
    });
   }
  }
@@ -974,8 +985,10 @@ summary{transition:color .2s}summary:hover{color:var(--amber)}
   v.parentNode.addEventListener('mouseenter',function(){v.play().catch(function(){})})});
  /* Start them explicitly as well: the autoplay attribute alone left them on their first frame in testing,
     and a demo clip that never moves is the one thing this section cannot afford. Muted, so no policy blocks it. */
- function playReels(){reels.forEach(function(v){if(v.paused)v.play().catch(function(){})})}
+ function playReels(){reels.forEach(function(v){if(v.paused&&!v.dataset.userPaused)v.play().catch(function(){})})}
+ reels.forEach(function(v){['loadeddata','canplay'].forEach(function(ev){v.addEventListener(ev,playReels)})});
  playReels();addEventListener('load',playReels);
+ setTimeout(playReels,900);setTimeout(playReels,2600);
  if(document.readyState==='complete')playReels();
 
  /* glass box */
