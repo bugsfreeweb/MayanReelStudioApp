@@ -61,7 +61,7 @@ section{padding:clamp(64px,10vw,128px) 0;position:relative}
 .leader .lg{position:absolute;top:11%;height:min(14vh,92px);width:auto;filter:drop-shadow(0 0 28px rgba(242,163,58,.55))}
 .leader .lt{position:absolute;bottom:12%;font:500 .8rem var(--mono);letter-spacing:.3em;color:var(--mute)}
 .leader .btn{position:absolute;top:calc(20px + env(safe-area-inset-top,0px));right:20px}
-.lb{position:fixed;left:0;right:0;height:50.5vh;background:#000;z-index:95;transition:transform 1.2s cubic-bezier(.7,0,.2,1) .2s}
+.lb{position:fixed;left:0;right:0;height:50.5vh;background:#000;z-index:95;transition:transform .9s cubic-bezier(.7,0,.2,1) .15s}
 .lb.t{top:0}.lb.b{bottom:0}
 body.go .lb.t{transform:translateY(-100%)}body.go .lb.b{transform:translateY(100%)}
 .lb span{position:absolute;left:0;right:0;text-align:center;font:500 .8rem var(--mono);color:var(--amber);letter-spacing:.3em}
@@ -346,6 +346,120 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:space-bet
  .slate{display:none}
  footer{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 }
+/* ===== button system ===== */
+.ic{width:20px;height:20px;flex:none;display:block}
+.btn{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 24px;border-radius:14px;font:600 1rem/1 var(--body);letter-spacing:.01em;color:var(--bone);border:1px solid rgba(241,231,211,.16);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 8px 24px -14px #000;translate:var(--tx,0px) var(--ty,0px);transition:translate .25s cubic-bezier(.2,.7,.2,1),border-color .25s,background .25s,box-shadow .25s,color .25s;text-decoration:none;cursor:pointer}
+.btn:hover{transform:none;translate:var(--tx,0px) calc(var(--ty,0px) - 2px);border-color:rgba(242,163,58,.7);background:linear-gradient(180deg,rgba(242,163,58,.16),rgba(242,163,58,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 14px 34px -16px rgba(242,163,58,.55)}
+.btn:active{scale:.97}
+.btn.sm{min-height:42px;padding:0 16px;gap:8px;font-size:.92rem;border-radius:11px}
+.btn.sm .ic{width:17px;height:17px}
+.btn.a{color:#1E1100;border-color:#FFD99A;background:linear-gradient(135deg,#FFE0A3 0%,#F6B14A 38%,#E9962A 62%,#C77A14 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -2px 0 rgba(120,60,0,.28),0 12px 34px -10px rgba(242,163,58,.65)}
+.btn.a:hover{border-color:#FFE8BE;background:linear-gradient(135deg,#FFE8BC 0%,#F9BD5C 38%,#EEA033 62%,#D3831B 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 0 rgba(120,60,0,.28),0 18px 46px -10px rgba(242,163,58,.85)}
+.btn.a::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-70%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);z-index:-1;animation:shn 6s ease-in-out infinite}
+.btn.a:hover::after{animation:shn .9s ease-out}
+@keyframes shn{0%,72%{left:-70%}100%{left:140%}}
+.btn .bi,.btn .bo{display:grid;place-items:center}
+.btn .bo{width:30px;height:30px;border-radius:50%;background:rgba(30,17,0,.16);margin-right:-10px;transition:background .25s,transform .25s}
+.btn.a:hover .bo{background:rgba(30,17,0,.28)}
+.btn .bo .ic{width:17px;height:17px}
+.btn.a.sm .bi .ic{width:16px;height:16px}
+.btn .rp{position:absolute;border-radius:50%;background:rgba(255,255,255,.4);transform:scale(0);animation:rp .7s ease-out forwards;pointer-events:none;z-index:-1}
+.btn.g .rp,.cb .rp,.gz button .rp{background:rgba(242,163,58,.35)}
+@keyframes rp{to{transform:scale(1);opacity:0}}
+.btn:hover .ar{animation:dlb .9s ease-in-out infinite}
+@keyframes dlb{0%,100%{transform:translateY(-1px)}50%{transform:translateY(3px)}}
+.wn rect{transform-box:fill-box;transform-origin:center}
+.btn:hover .wn rect{animation:wn .5s cubic-bezier(.3,1.6,.5,1) both}
+.btn:hover .wn rect:nth-child(2){animation-delay:.07s}.btn:hover .wn rect:nth-child(3){animation-delay:.14s}.btn:hover .wn rect:nth-child(4){animation-delay:.21s}
+@keyframes wn{0%{opacity:.2;transform:scale(.55)}100%{opacity:1;transform:scale(1)}}
+.btn .pi{overflow:visible;transition:transform .3s}.btn:hover .pi{transform:scale(1.15)}
+.btn.g .bi{position:relative}.btn.g .bi::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--amber);opacity:0;animation:pr 1.8s ease-out infinite}
+@keyframes pr{0%{transform:scale(.7);opacity:.7}100%{transform:scale(1.9);opacity:0}}
+.btn .bx{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}.btn:hover .bx{transform:rotate(12deg) scale(1.12)}
+.btn .sk{transition:transform .3s}.btn:hover .sk{transform:translateX(4px)}
+.btn .ci,.btn .ck{transition:transform .3s,opacity .2s}
+.btn .ck{position:absolute;opacity:0;transform:scale(.4);stroke-dasharray:24;stroke-dashoffset:24}
+.btn.ok{border-color:var(--teal);color:var(--teal);background:linear-gradient(180deg,rgba(47,167,160,.2),rgba(47,167,160,.05))}
+.btn.ok .ci{opacity:0;transform:scale(.4)}.btn.ok .ck{opacity:1;transform:scale(1);stroke-dashoffset:0;transition:stroke-dashoffset .4s .1s,opacity .2s,transform .3s}
+.btn.g .bi:has(.ck){position:relative;width:20px;height:20px}
+.btn:focus-visible{outline:2px solid #FFE8BE;outline-offset:3px}
+/* round icon buttons */
+.cb{position:relative;overflow:hidden;isolation:isolate;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:var(--bone);border:1px solid rgba(241,231,211,.16);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.1);transition:background .25s,border-color .25s,color .25s,transform .2s}
+.cb:hover:not(:disabled){background:linear-gradient(135deg,#FFE0A3,#F0A234);color:#1E1100;border-color:#FFD99A}
+.cb:active:not(:disabled){transform:scale(.93)}
+.cb .chv{width:22px;height:22px;transition:transform .25s}.cb:hover:not(:disabled) #sp .chv,#sp:hover:not(:disabled) .chv{transform:translateX(-3px)}#sn:hover:not(:disabled) .chv{transform:translateX(3px)}
+.gz button{position:relative;overflow:hidden;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--bone);border:1px solid rgba(241,231,211,.16);background:rgba(16,14,12,.88);transition:background .2s,color .2s,border-color .2s,transform .2s}
+.gz button:hover{background:var(--amber);color:#1E1100;border-color:#FFD99A}.gz button:active{transform:scale(.92)}
+.gz .ic{width:18px;height:18px}
+#zr:hover .rs{transform:rotate(-360deg)}.rs{transition:transform .6s cubic-bezier(.3,1.2,.4,1)}
+.modal .x{display:grid;place-items:center;border-radius:14px;width:52px;height:52px;transition:background .2s,transform .3s,border-color .2s}
+.modal .x:hover{background:var(--amber);color:#1E1100;border-color:#FFD99A;transform:rotate(90deg)}
+.chip2{display:inline-flex;align-items:center;gap:8px;border-radius:12px;transition:background .2s,color .2s,border-color .2s,box-shadow .2s}
+.chip2 .dt{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.chip2:hover{border-color:var(--c,var(--amber));color:var(--bone)}
+.chip2[aria-pressed=true]{box-shadow:0 8px 24px -10px rgba(242,163,58,.7)}
+.chip2[aria-pressed=true] .dt{background:#1A0F00;box-shadow:none}
+.reel .pl{background:rgba(7,6,5,.5);border-color:rgba(241,231,211,.7);backdrop-filter:blur(6px)}
+.reel .pl::before{content:"";position:absolute;inset:-1px;border-radius:50%;border:1.5px solid var(--amber);animation:pr 2.2s ease-out infinite}
+.fa{display:inline-flex;align-items:center;gap:8px;transition:color .2s}.fa:hover{color:var(--bone)}
+.fa .ic{width:17px;height:17px;transition:transform .3s}.fa:hover .gh{transform:rotate(-12deg) scale(1.15)}.fa:hover .tg{transform:rotate(14deg)}.fa:hover .ch0{transform:translateY(-2px)}
+.fa:hover .hb{color:var(--red);fill:var(--red);animation:hbt .7s infinite}
+@keyframes hbt{0%,100%{transform:scale(1)}30%{transform:scale(1.3)}60%{transform:scale(1.05)}}
+/* feature icon badges */
+.ib{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:var(--amber);background:linear-gradient(145deg,rgba(242,163,58,.2),rgba(242,163,58,.04));border:1px solid rgba(242,163,58,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 26px -12px rgba(242,163,58,.6);transition:transform .35s cubic-bezier(.3,1.5,.5,1),box-shadow .3s}
+.ib .ic{width:24px;height:24px}
+.fr:hover .ib{transform:translateY(-3px) rotate(-4deg);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 16px 34px -10px rgba(242,163,58,.8)}
+.eq path,.ib path,.ib rect{transform-box:fill-box;transform-origin:center}
+.fr:hover .eq path{animation:eqb .9s ease-in-out infinite alternate}
+.fr:hover .eq .b2{animation-delay:.12s}.fr:hover .eq .b3{animation-delay:.24s}.fr:hover .eq .b4{animation-delay:.36s}.fr:hover .eq .b5{animation-delay:.48s}
+@keyframes eqb{0%{transform:scaleY(.3)}100%{transform:scaleY(1.15)}}
+.fr:hover .cu{animation:cus 4s linear infinite}@keyframes cus{to{transform:rotate(360deg)}}
+.fr:hover .sp1{animation:tw .8s ease-in-out infinite alternate}.fr:hover .sp2{animation:tw .8s .3s ease-in-out infinite alternate}
+@keyframes tw{0%{transform:scale(.7);opacity:.6}100%{transform:scale(1.15);opacity:1}}
+.fr:hover .ar2{animation:upb .9s ease-in-out infinite}@keyframes upb{0%,100%{transform:translateY(1px)}50%{transform:translateY(-3px)}}
+.fr:hover .phd{animation:phs 1.6s ease-in-out infinite alternate}@keyframes phs{to{transform:translateX(-9px)}}
+
+/* feature icon badges */
+.ib{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:var(--amber);background:linear-gradient(145deg,rgba(242,163,58,.2),rgba(242,163,58,.04));border:1px solid rgba(242,163,58,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 26px -12px rgba(242,163,58,.6);transition:transform .35s cubic-bezier(.3,1.5,.5,1),box-shadow .3s}
+.ib .ic{width:24px;height:24px}
+.fr:hover .ib{transform:translateY(-3px) rotate(-4deg);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 16px 34px -10px rgba(242,163,58,.8)}
+.eq path,.ib path,.ib rect{transform-box:fill-box;transform-origin:center}
+.fr:hover .eq path{animation:eqb .9s ease-in-out infinite alternate}
+.fr:hover .eq .b2{animation-delay:.12s}.fr:hover .eq .b3{animation-delay:.24s}.fr:hover .eq .b4{animation-delay:.36s}.fr:hover .eq .b5{animation-delay:.48s}
+@keyframes eqb{0%{transform:scaleY(.3)}100%{transform:scaleY(1.15)}}
+.fr:hover .cu{animation:cus 4s linear infinite}@keyframes cus{to{transform:rotate(360deg)}}
+.fr:hover .sp1{animation:tw .8s ease-in-out infinite alternate}.fr:hover .sp2{animation:tw .8s .3s ease-in-out infinite alternate}
+@keyframes tw{0%{transform:scale(.7);opacity:.6}100%{transform:scale(1.15);opacity:1}}
+.fr:hover .ar2{animation:upb .9s ease-in-out infinite}@keyframes upb{0%,100%{transform:translateY(1px)}50%{transform:translateY(-3px)}}
+.fr:hover .phd{animation:phs 1.6s ease-in-out infinite alternate}@keyframes phs{to{transform:translateX(-9px)}}
+
+
+/* ── entrance reveal (generic: no markup attributes needed) ─────────────────────────────────── */
+.rv.pre{opacity:0;transform:translateY(16px)}
+.rv.pre{transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+/* the play badge on a reel card breathes while the card is idle */
+.reel .pl::before{content:"";position:absolute;inset:-1px;border-radius:50%;border:1.5px solid var(--amber);opacity:0;animation:pr 2.2s ease-out infinite}
+/* the film-strip thumbnails drift a hair on hover, the way a strip does */
+.th{transition:transform .4s cubic-bezier(.3,1.4,.5,1),box-shadow .4s}
+.th:hover{transform:translateX(4px) scale(1.02);box-shadow:0 8px 22px -10px rgba(0,0,0,.9)}
+/* sliders and scopes respond to the pointer so the panel does not look frozen */
+.sl i::after{transition:width .35s cubic-bezier(.2,.7,.2,1)}
+.insp:hover .sl:nth-child(2) i::after{width:88%}
+.insp:hover .sl:nth-child(3) i::after{width:52%}
+/* a card's Bengali specimen lifts with the card */
+.fr:hover .bn{transform:translateY(-2px) scale(1.03)}
+.fr .bn{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+/* rows in the schedule answer the pointer */
+.scn li{transition:background .3s,padding-left .3s}
+.scn li:hover{padding-left:10px;background:linear-gradient(90deg,rgba(242,163,58,.06),transparent 60%)}
+/* FAQ summaries */
+summary{transition:color .2s}summary:hover{color:var(--amber)}
+/* cells + gcards */
+.cells div,.gcard,.mini,.pbox,.rel{transition:border-color .3s,transform .35s cubic-bezier(.2,.7,.2,1)}
+.cells div:hover,.gcard:hover,.mini:hover,.pbox:hover{border-color:rgba(242,163,58,.4);transform:translateY(-2px)}
+
 @media (prefers-reduced-motion:reduce){
  .grain,.mq div,.ring i,.btn.g .bi::after{animation:none}
  .lb{transition:none}html{scroll-behavior:auto}.scene g{transition:none}
@@ -650,8 +764,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:space-bet
  function toast(m){if(!tz)return;tz.textContent=m||'Rolling! 🎬';tz.classList.add('on');setTimeout(function(){tz.classList.remove('on')},2200)}
  function end(){if(done)return;done=true;ld.classList.add('off');setTimeout(function(){b.classList.add('go');toast()},rm?0:340)}
  if(skipIntro){ld.remove();document.querySelectorAll('.lb').forEach(function(e){e.remove()});b.classList.add('go')}else{
-  var iv=setInterval(function(){n--;if(n<1){clearInterval(iv);end()}else cd.textContent=n},800);
-  setTimeout(function(){if(!done)end()},9000);
+  var iv=setInterval(function(){n--;if(n<1){clearInterval(iv);end()}else cd.textContent=n},600);
+  setTimeout(function(){if(!done)end()},4500);
  }
  document.getElementById('skip').addEventListener('click',end);
 
@@ -777,6 +891,77 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:space-bet
   c.addEventListener('click',function(){var u='https://github.com/bugsfreeweb/MayanReelStudioApp/releases/latest';
    try{navigator.clipboard.writeText(u).then(function(){lab('Link copied',1)},function(){lab('Copy failed')})}catch(e){lab('Copy failed')}});
  }
+
+ /* ── effects: ripples, magnetic primaries, entrance reveals ─────────────────────────────────
+    Ported from the cinematic redesign so the merged page keeps the feel it was designed with.
+    Everything here is additive: with no JS, or with reduced motion asked for, the page is simply
+    still (which is the correct degraded state). */
+ (function effects(){
+  var fine=matchMedia('(pointer:fine)').matches;
+
+  /* ripple from the pointer, inside the control that was pressed */
+  document.addEventListener('pointerdown',function(e){
+   if(rm)return;
+   var t=e.target.closest('.btn,.cb,.gz button,.chip2');if(!t)return;
+   var r=t.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,s=document.createElement('span');
+   s.className='rp';
+   s.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';
+   t.appendChild(s);setTimeout(function(){s.remove()},700);
+  });
+
+  /* magnetic primary buttons: a few pixels toward the pointer, never more */
+  if(!rm&&fine)document.querySelectorAll('.btn.a').forEach(function(b){
+   b.addEventListener('pointermove',function(e){var r=b.getBoundingClientRect();
+    b.style.setProperty('--tx',((e.clientX-r.left)/r.width-.5)*8+'px');
+    b.style.setProperty('--ty',((e.clientY-r.top)/r.height-.5)*6+'px')});
+   b.addEventListener('pointerleave',function(){b.style.setProperty('--tx','0px');b.style.setProperty('--ty','0px')});
+  });
+
+  /* entrance reveal, applied generically so no markup has to remember an attribute */
+  var sel=['section .eyebrow','section h2','section .lede','.mini','.fr','.gcard','.pbox','.cells div',
+           '.board','.scn li','.rel','.side .gcard','.reel','.frame','.fonts','.sixth'];
+  var els=[];
+  sel.forEach(function(q){document.querySelectorAll(q).forEach(function(el){if(els.indexOf(el)<0)els.push(el)})});
+  if(!('IntersectionObserver' in window)||rm){return}
+  els.forEach(function(el){el.classList.add('rv')});
+  var pending=els.slice(), revealed=0, watchdog=0;
+  function reveal(el){
+   if(el.classList.contains('in')){return}
+   var sibs=[].slice.call(el.parentNode.children).filter(function(c){return c.classList&&c.classList.contains('rv')});
+   el.style.transitionDelay=Math.min(Math.max(0,sibs.indexOf(el))*70,280)+'ms';
+   el.classList.add('in');el.classList.remove('pre');
+   revealed++;
+   if(watchdog){clearTimeout(watchdog);watchdog=0}
+   var at=pending.indexOf(el);if(at>=0)pending.splice(at,1);
+  }
+  /* Only things below the fold are pre-hidden, and that only happens here in JS. If this script never
+     runs, or every observer is throttled, the page is simply already visible — the animation is the
+     extra, never the price of admission. A watchdog un-hides the rest if nothing has fired at all. */
+  var vh=innerHeight;
+  els.forEach(function(el){
+   var r=el.getBoundingClientRect();
+   if(r.top>vh*0.9){el.classList.add('pre')}
+  });
+  var rio=new IntersectionObserver(function(es){
+   es.forEach(function(e){if(e.isIntersecting){reveal(e.target);rio.unobserve(e.target)}});
+  },{threshold:.06,rootMargin:'0px 0px -5% 0px'});
+  els.forEach(function(el){rio.observe(el)});
+  function sweep(){
+   if(!pending.length){removeEventListener('scroll',sweep);removeEventListener('resize',sweep);return}
+   var h=innerHeight;
+   pending.slice().forEach(function(el){
+    var r=el.getBoundingClientRect();
+    if(r.top<h*0.95&&r.bottom>0)reveal(el);
+   });
+  }
+  requestAnimationFrame(sweep);
+  sweep();
+  addEventListener('scroll',sweep,{passive:true});
+  addEventListener('resize',sweep);
+  watchdog=setTimeout(function(){
+   /* Nothing has revealed itself after 2.5 s: stop hiding anything. */
+   if(!revealed){els.forEach(function(el){el.classList.add('in');el.classList.remove('pre')});pending.length=0}
+  },2500); })();
 })();
 </script>
 <script>
