@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070605">
+<title>The manual — Mayan Reel Studio</title>
+<meta name="description" content="How Mayan Reel Studio works under the hood: the film assembly line, Bengali subtitles taken from the script and not from speech-to-text, the three burned-in text routes with their measured numbers, and how to run the local sidecars.">
+<link rel="canonical" href="https://bugsfreeweb.github.io/MayanReelStudioApp/docs/">
+<link rel="icon" type="image/webp" href="../assets/mark.webp">
+<meta property="og:title" content="The manual — Mayan Reel Studio">
+<meta property="og:description" content="The measured numbers behind the studio: the film line, Bengali captions, burned-in text removal, and the local sidecars.">
+<meta property="og:image" content="../assets/cover.jpg">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<style>
+:root{--bg:#070605;--panel:#100E0C;--panel2:#171411;--line:#2A241E;--bone:#F1E7D3;--mute:#A09584;--amber:#F2A33A;--teal:#2FA7A0;--red:#E5483A;
+--disp:'Bodoni Moda','Noto Serif Bengali',serif;--body:'Hind Siliguri',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{margin:0;background:var(--bg);color:var(--bone);font:400 17px/1.65 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+h1,h2,h3,h4{font-family:var(--disp);font-weight:600;margin:0;line-height:1.1;letter-spacing:-.01em;text-wrap:balance}
+p{margin:0}
+code,kbd,samp{font:500 .88em var(--mono);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:5px;padding:1px 6px;word-break:break-word}
+pre{margin:16px 0 0;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:#0B0908;overflow-x:auto}
+pre code{background:none;border:0;padding:0;font-size:.86rem;line-height:1.7;display:block;white-space:pre-wrap;overflow-wrap:break-word;text-indent:-2ch;padding-left:2ch}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+/* top bar */
+header.top{position:sticky;top:0;z-index:20;background:rgba(7,6,5,.88);backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:18px;height:70px}
+.brand{display:flex;align-items:center;gap:10px;font:600 1.1rem var(--disp);font-style:italic;white-space:nowrap}
+.brand img{height:30px;width:auto}
+.crumbs{font:500 .78rem var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.crumbs a:hover{color:var(--bone)}
+.top .right{display:flex;align-items:center;gap:18px;font-size:.92rem;color:var(--mute)}
+.top .right a:hover{color:var(--bone)}
+/* layout */
+.shell{display:grid;grid-template-columns:240px 1fr;gap:56px;padding:56px 0 90px;align-items:start}
+nav.toc{position:sticky;top:96px;display:grid;gap:6px;font-size:.92rem;border-left:1px solid var(--line);padding-left:18px}
+nav.toc a{color:var(--mute);padding:4px 0;border-left:2px solid transparent;margin-left:-20px;padding-left:18px;transition:color .2s,border-color .2s}
+nav.toc a:hover{color:var(--bone)}
+nav.toc a.on{color:var(--amber);border-left-color:var(--amber)}
+nav.toc .g{font:500 .7rem var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(160,149,132,.7);margin:16px 0 4px}
+main{min-width:0}
+h1{font-size:clamp(2.3rem,5.6vw,3.7rem);font-style:italic}
+.standfirst{margin-top:16px;color:var(--mute);max-width:62ch;font-size:1.06rem}
+section{padding:44px 0;border-top:1px solid var(--line);scroll-margin-top:96px}
+section:first-of-type{border-top:0;padding-top:8px}
+h2{font-size:clamp(1.6rem,3.2vw,2.3rem);font-style:italic;margin-bottom:14px}
+h3{font-size:1.24rem;margin:26px 0 8px}
+.lede{color:var(--mute);max-width:66ch}
+.note{margin-top:18px;border-left:2px solid var(--amber);padding:12px 0 12px 18px;color:#CDC1AE;background:linear-gradient(90deg,rgba(242,163,58,.07),transparent 60%)}
+.note b{color:var(--bone)}
+.note.warn{border-left-color:var(--red);background:linear-gradient(90deg,rgba(229,72,58,.08),transparent 60%)}
+.note.ok{border-left-color:var(--teal);background:linear-gradient(90deg,rgba(47,167,160,.08),transparent 60%)}
+/* Tables scroll as a unit on a narrow screen instead of crushing a command name into fragments. */
+.tbl{overflow-x:auto;margin-top:18px}
+table{width:100%;border-collapse:collapse;font-size:.95rem;min-width:600px}
+td code,th code{white-space:nowrap}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 .72rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+td.num{font:600 1.05rem var(--disp);font-style:italic;color:var(--amber);white-space:nowrap}
+td small{display:block;color:var(--mute);font-size:.82rem;margin-top:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:20px}
+.card h4{font-size:1.06rem;margin-bottom:6px}
+.card p{color:var(--mute);font-size:.94rem}
+.card .tag{display:inline-block;font:500 .68rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--teal);border:1px solid rgba(47,167,160,.4);border-radius:99px;padding:2px 8px;margin-bottom:10px}
+.card .tag.amb{color:var(--amber);border-color:rgba(242,163,58,.4)}
+.card .tag.red{color:var(--red);border-color:rgba(229,72,58,.4)}
+ul.plain{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+ul.plain li{display:grid;grid-template-columns:auto 1fr;gap:10px;font-size:.96rem;color:#C6BBA8}
+ul.plain li::before{content:"→";color:var(--amber)}
+footer{border-top:1px solid var(--line);padding:30px 0 60px;color:var(--mute);font-size:.9rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 26px;justify-content:space-between;align-items:center}
+footer a:hover{color:var(--bone)}
+@media (max-width:900px){
+ .shell{grid-template-columns:1fr;gap:26px;padding-top:34px}
+ nav.toc{position:static;border-left:0;border-top:1px solid var(--line);padding:16px 0 0;display:flex;flex-wrap:wrap;gap:8px 16px}
+ nav.toc a{margin:0;padding:2px 0;border-left:0}
+ nav.toc .g{display:none}
+ .grid2{grid-template-columns:1fr}
+ .top .right{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../"><img src="../assets/wordmark.webp" alt="" width="38" height="30">Mayan Reel Studio</a>
+ <span class="crumbs"><a href="../">Home</a> · Manual</span>
+ <div class="right"><a href="./#film">Film line</a><a href="./#bangla">বাংলা</a><a href="./#text">Text removal</a><a href="../changelog/">Changelog</a></div>
+</div></header>
+
+<div class="wrap shell">
+ <nav class="toc" aria-label="On this page">
+  <span class="g">Under the hood</span>
+  <a href="#film">1 · Assembling a film</a>
+  <a href="#bangla">2 · Bengali subtitles</a>
+  <a href="#text">3 · Removing burned-in text</a>
+  <a href="#sidecars">4 · Running the sidecars</a>
+  <span class="g">Working with it</span>
+  <a href="#numbers">5 · Measured, not claimed</a>
+  <a href="#limits">6 · Limits worth knowing</a>
+ </nav>
+
+ <main>
+  <h1>The manual.</h1>
+  <p class="standfirst">What the studio actually does, with the numbers it was measured at. If a route is slower, or a route makes a frame worse, it says so here rather than in a footnote.</p>
+
+  <section id="film">
+   <h2>1 · Assembling a film from a folder of clips</h2>
+   <p class="lede">Four commands turn a folder of takes into one finished film: they probe every clip, pick one take per beat, take subtitle timing from the audio while keeping the spelling from your script, then normalise, concatenate, add character cards and burn the subtitles.</p>
+   <pre><code>python docs/film3/probe_clips.py      --clips clips-in --out clips-in/probe.json
+python docs/film3/pick_best.py        --probe clips-in/probe.json --out clips-in/cutlist.json
+python docs/film3/subs_from_script.py --cut clips-in/cutlist.json \n                                      --script clips-in/script.json --timing voiced \n                                      --out clips-in/subs.json
+python docs/film3/build_film.py       --cut clips-in/cutlist.json --subs clips-in/subs.json \
+                                      --cards clips-in/cards.json --fonts docs/film3/fonts \
+                                      --out out/Film-1080p.mp4</code></pre>
+
+   <h3>What each step decides</h3>
+   <div class="tbl"><table>
+    <thead><tr><th>Step</th><th>What it measures</th><th>What it decides</th></tr></thead>
+    <tbody>
+     <tr><td><code>probe_clips</code></td><td>duration, resolution, fps, codecs, <b>EBU R128 LUFS + true peak</b>, sharpness (Laplacian variance on three frames), brightness, black head and tail, <b>three dHash samples</b> (15/50/85 %)</td><td>nothing — it writes the facts</td></tr>
+     <tr><td><code>pick_best</code></td><td>the probe JSON</td><td>one take per beat: usable length → not dead on the edges → sharpest → sound inside −23…−14 LUFS → nearest 4 s. Prints why every rejected take was dropped</td></tr>
+     <tr><td><code>subs_from_script</code></td><td>your script text + the audio's timing</td><td>cue text from the script, cue times from the audio; no cue may leave its beat or overlap the next</td></tr>
+     <tr><td><code>build_film</code></td><td>everything above</td><td>1080p25 yuv420p, 48 kHz stereo, character cards on first appearance, subtitles through libass, two-pass loudness to −16 LUFS / −1.5 dBTP</td></tr>
+    </tbody>
+   </table></div>
+
+   <div class="note warn"><b>Dedupe is opt-in for a reason.</b> With one frame hash per clip, twelve consecutive segments of a slow Ken Burns zoom were treated as the same take and <b>five real shots were dropped</b>. Three hashes per clip fixed the drifting shot, but the default stays “every take, in file order”: a wrong merge loses a shot, while an unmerged duplicate is visible and fixable. Add <code>--dedupe</code> when you know the folder holds repeats.</div>
+
+   <div class="note ok"><b>Subtitles need libass, not drawtext.</b> <code>drawtext</code> cannot shape Bengali — conjuncts and matras come out broken. Both the cards and the cues are rendered through libass with a real TTF (<code>docs/film3/fonts/NotoSansBengali-Regular.ttf</code>, OFL).</div>
+  </section>
+
+  <section id="bangla">
+   <h2>2 · Bengali subtitles: the spelling comes from the script</h2>
+   <p class="lede">Measured against the film's own script lines, every speech-to-text model failed in a different way. That is why the app never burns raw recognition output.</p>
+   <div class="tbl"><table>
+    <thead><tr><th>Model</th><th>Result on 18 scripted Bengali lines</th></tr></thead>
+    <tbody>
+     <tr><td><code>small</code></td><td>the right words in the <b>wrong script</b> (Devanagari)</td></tr>
+     <tr><td><code>medium</code> + Bengali prompt</td><td>Bengali script, <b>spelling wrong</b>: <code>তেমি জান্, তেমা রাতে শাম শা আছে?</code> for <code>তুমি জানো, তোমার একটা সমস্যা আছে?</code></td></tr>
+     <tr><td class="num">1.68 CER</td><td><code>large-v3</code>: mixed Bengali/English, mean character error rate <b>1.68</b>, <b>0</b> lines exact, <b>0.10× realtime</b> — 40.7 s of audio took 391 s on two threads</td></tr>
+    </tbody>
+   </table></div>
+   <div class="note"><b>The rule that follows:</b> a filmed story has a script. Take the <b>spelling</b> from the script and only the <b>timing</b> from the audio (<code>--timing script | voiced | align</code>). Speech-to-text is useful for finding where a line <i>starts</i>, never for deciding what it says.</div>
+   <p class="lede" style="margin-top:16px">In the editor the same principle applies to auto-captions: Bengali runs on-device by default and the text is editable cue by cue, because the machine will get the timing right more often than the spelling.</p>
+  </section>
+
+  <section id="text">
+   <h2>3 · Removing burned-in text: three routes, three honest verdicts</h2>
+   <p class="lede">Find the text with on-device OCR, adjust the boxes, then choose a fill. The numbers below come from a real film frame whose true background was known.</p>
+   <div class="tbl"><table>
+    <thead><tr><th>Route</th><th>Time</th><th>What it does to the frame</th></tr></thead>
+    <tbody>
+     <tr><td><b>Fast fill</b><br><small>ffmpeg delogo, edge-aware</small></td><td class="num">instant</td><td>Pulls colour in from the edges of the box. On flat backgrounds and simple logos it is clean; on detailed frames it leaves a <b>structureless smear</b>.</td></tr>
+     <tr><td><b>Model fill</b><br><small>LaMa 512², ONNX on CPU</small></td><td class="num">3.4 s/frame</td><td>Reconstructs pixels. Keeps colour and rough shapes, but is <b>soft and streaked</b> — it invents plausible texture, not your texture.</td></tr>
+     <tr><td><b>Steady fill</b><br><small>temporal blend, opt-in</small></td><td class="num">2.6 s/frame</td><td>Warps the previous clean frame into this one and blends behind the mask. <b>−22.6 % flicker</b> for <b>+5.5 % error</b> — steadier and slightly less true. Off by default.</td></tr>
+    </tbody>
+   </table></div>
+   <div class="note warn"><b>Neither fill restores detail.</b> On the measured frame the error against the true background read <b>40.4</b> for the untouched text, <b>74.5</b> for delogo and <b>51.4</b> for LaMa — both fills made that particular frame <i>worse</i> in error terms (error was already 40.4). Use removal when the text sits over a flat, moving or unimportant area, and do not expect a face behind a subtitle to come back.</div>
+   <div class="grid2">
+    <div class="card"><span class="tag">good for</span><h4>Fast fill wins on</h4><p>Static logos, letterbox bars, lower thirds over sky or walls, anything you will then cover with your own text.</p></div>
+    <div class="card"><span class="tag amb">use with care</span><h4>Model fill wins on</h4><p>Soft backgrounds — foliage, bokeh, water, grain — where a smear is more visible than a blur, and on a one- or two-second cleanup.</p></div>
+   </div>
+   <p class="lede" style="margin-top:18px">The OCR side runs on-device (PaddleOCR at 8091) and finds boxes only — no recognition — which is why it stays fast: about <b>2 s per frame</b> once its models are cached, and roughly 110 s the very first time while they download.</p>
+  </section>
+
+  <section id="sidecars">
+   <h2>4 · Running the local sidecars</h2>
+   <p class="lede">Three small servers do the local work. They listen on loopback and the app calls them directly — no bridge, no account.</p>
+   <div class="tbl"><table>
+    <thead><tr><th>Port</th><th>Server</th><th>Used for</th></tr></thead>
+    <tbody>
+     <tr><td><code>8090</code></td><td><code>f5tts_server.py</code></td><td>local speech synthesis (<code>f5-tts</code> for English/Chinese, <code>F5TTS_ENGINE=indicf5</code> for Bengali — a gated checkpoint you supply)</td></tr>
+     <tr><td><code>8091</code></td><td><code>text-detect-server.py</code></td><td>OCR boxes for burned-in text</td></tr>
+     <tr><td><code>8092</code></td><td><code>text-inpaint-server.py</code></td><td>LaMa fills as background jobs: <code>POST /erase</code> → <code>GET /jobs/{id}</code> with progress</td></tr>
+    </tbody>
+   </table></div>
+   <pre><code>sh docs/free-gpu/start-sidecars.sh start &lt;repo-path&gt;   # start all three
+sh docs/free-gpu/start-sidecars.sh stop                # stop them
+powershell -File docs/free-gpu/owner-checks.ps1        # start, measure, report</code></pre>
+   <h3>Two traps that cost hours</h3>
+   <ul class="plain">
+    <li><b>WSL has no ffmpeg.</b> <code>uv pip install static-ffmpeg</code>, then copy its two binaries somewhere on PATH — the fill server needs them for audio passthrough and the film line needs <code>ffprobe</code>.</li>
+    <li><b><code>nohup … &amp;</code> dies with the WSL session.</b> Servers looked healthy and vanished seconds later; <code>setsid nohup env …</code> is what makes them survive, which is what the start script does.</li>
+   </ul>
+  </section>
+
+  <section id="numbers">
+   <h2>5 · Measured, not claimed</h2>
+   <p class="lede">Every figure on this page is reproducible from a script in the repository. If you change a model, a strength or a crop, re-run the matching check instead of trusting the number above it.</p>
+   <div class="tbl"><table>
+    <thead><tr><th>Claim</th><th>Script</th></tr></thead>
+    <tbody>
+     <tr><td>Fill quality against a known background</td><td><code>docs/free-gpu/check_text_inpaint_real.py</code></td></tr>
+     <tr><td>Flicker vs truth, per temporal strength</td><td><code>docs/free-gpu/check_text_inpaint_temporal.py</code></td></tr>
+     <tr><td>Detection quality and speed</td><td><code>docs/free-gpu/check_text_detect_real.py</code></td></tr>
+     <tr><td>Both fill routes on real footage</td><td><code>docs/free-gpu/check_fill_routes_real.py</code></td></tr>
+     <tr><td>Bengali character error rate</td><td><code>docs/free-gpu/check_bengali_asr.py</code></td></tr>
+     <tr><td>The whole line end to end</td><td><code>docs/free-gpu/check_full_chain_real.py</code>, <code>docs/film3/selftest.sh</code></td></tr>
+    </tbody>
+   </table></div>
+  </section>
+
+  <section id="limits">
+   <h2>6 · Limits worth knowing</h2>
+   <ul class="plain">
+    <li><b>Bengali voice needs a gated checkpoint.</b> The bundled F5-TTS base is English/Chinese; Bengali speech needs <code>F5TTS_ENGINE=indicf5</code> and the IndicF5 weights, which you download once.</li>
+    <li><b>Speech-to-text is never burned raw</b> — see §2. Captions are editable by design.</li>
+    <li><b>Model fill is minutes per clip</b> on a CPU (3.4 s per frame here, 11.8 s on a slower machine). Fast fill is the default for a reason, and the panel shows the estimate before you commit.</li>
+    <li><b>A detector finds text, not shapes.</b> A plain filled rectangle is not “text” and will not be found; put lettering in a logo and it will be.</li>
+    <li><b>Cloud models are a choice.</b> Nothing uploads unless you add a key and pick a cloud engine — there is no silent fallback.</li>
+   </ul>
+  </section>
+ </main>
+</div>
+
+<footer><div class="wrap">
+ <span>MIT licensed · made by Bugsfree Studio, 2026</span>
+ <div class="fl" style="display:flex;gap:22px"><a href="../">Home</a><a href="../changelog/">Changelog</a><a href="../#download">Download</a><a href="https://github.com/bugsfreeweb/MayanReelStudio">Source</a></div>
+</div></footer>
+
+<script>
+(function(){
+ var links=[].slice.call(document.querySelectorAll('nav.toc a'));
+ var targets=links.map(function(a){return document.querySelector(a.getAttribute('href'))}).filter(Boolean);
+ if(!('IntersectionObserver' in window)||!targets.length)return;
+ var seen={};
+ var io=new IntersectionObserver(function(es){
+  es.forEach(function(e){seen[e.target.id]=e.isIntersecting});
+  var active=null;
+  targets.forEach(function(t){if(seen[t.id]&&!active)active=t});
+  links.forEach(function(a){a.classList.toggle('on',!!active&&a.getAttribute('href')==='#'+active.id)});
+ },{rootMargin:'-96px 0px -60% 0px',threshold:0});
+ targets.forEach(function(t){io.observe(t)});
+})();
+</script>
+</body>
+</html>

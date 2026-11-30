@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070605">
+<title>Changelog — Mayan Reel Studio</title>
+<meta name="description" content="Every released build of Mayan Reel Studio, what changed in it, and a direct download for the installer and the portable EXE. Read live from the GitHub release feed.">
+<link rel="canonical" href="https://bugsfreeweb.github.io/MayanReelStudioApp/changelog/">
+<link rel="icon" type="image/webp" href="../assets/mark.webp">
+<meta property="og:title" content="Changelog — Mayan Reel Studio">
+<meta property="og:image" content="../assets/cover.jpg">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<style>
+:root{--bg:#070605;--panel:#100E0C;--panel2:#171411;--line:#2A241E;--bone:#F1E7D3;--mute:#A09584;--amber:#F2A33A;--teal:#2FA7A0;--red:#E5483A;
+--disp:'Bodoni Moda','Noto Serif Bengali',serif;--body:'Hind Siliguri',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{margin:0;background:var(--bg);color:var(--bone);font:400 17px/1.65 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+h1,h2,h3{font-family:var(--disp);font-weight:600;margin:0;line-height:1.1;letter-spacing:-.01em}
+p{margin:0}
+.wrap{width:min(1040px,100% - 40px);margin-inline:auto}
+header.top{position:sticky;top:0;z-index:20;background:rgba(7,6,5,.88);backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:18px;height:70px}
+.brand{display:flex;align-items:center;gap:10px;font:600 1.1rem var(--disp);font-style:italic;white-space:nowrap}
+.brand img{height:30px;width:auto}
+.crumbs{font:500 .78rem var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.top .right{display:flex;gap:18px;font-size:.92rem;color:var(--mute)}
+.top .right a:hover{color:var(--bone)}
+main{padding:56px 0 80px}
+h1{font-size:clamp(2.3rem,5.6vw,3.7rem);font-style:italic}
+.standfirst{margin-top:14px;color:var(--mute);max-width:62ch;font-size:1.05rem}
+/* the newest build, promoted */
+.latest{margin-top:34px;border:1px solid rgba(242,163,58,.4);border-radius:14px;padding:24px 26px;background:linear-gradient(160deg,rgba(242,163,58,.13),rgba(16,14,12,.9) 60%)}
+.latest .tag{display:inline-flex;align-items:center;gap:8px;font:500 .72rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+.latest .tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.latest h2{font-size:1.9rem;margin:8px 0 4px}
+.latest .meta{font:500 .8rem var(--mono);color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 16px}
+.latest .notes{margin-top:14px;color:#CDC1AE;max-width:70ch;white-space:pre-wrap}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid rgba(241,231,211,.16);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));font:600 .95rem var(--body);transition:border-color .2s,background .2s}
+.btn:hover{border-color:rgba(242,163,58,.65);background:linear-gradient(180deg,rgba(242,163,58,.16),rgba(242,163,58,.04))}
+.btn.a{color:#1E1100;border-color:#FFD99A;background:linear-gradient(135deg,#FFE0A3,#F6B14A 38%,#E9962A 62%,#C77A14)}
+.btn .ic{width:18px;height:18px}
+/* the list */
+.listhead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:52px 0 6px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.listhead h2{font-size:1.5rem;font-style:italic}
+.listhead span{font:500 .76rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.rel{display:grid;grid-template-columns:150px 1fr auto;gap:18px;padding:20px 0;border-bottom:1px solid var(--line);align-items:start}
+.rel .v{font:600 1.16rem var(--disp);font-style:italic;color:var(--amber);white-space:nowrap}
+.rel .v small{display:block;font:500 .74rem var(--mono);font-style:normal;color:var(--mute);letter-spacing:.04em;margin-top:4px}
+.rel .what{min-width:0}
+.rel .what p{color:#C6BBA8;font-size:.95rem;white-space:pre-wrap}
+.rel .what .n{font:500 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:6px;display:block}
+.rel .links{display:flex;flex-direction:column;gap:6px;align-items:flex-end;font-size:.9rem;white-space:nowrap}
+.rel .links a{color:var(--mute);border-bottom:1px dotted transparent}
+.rel .links a:hover{color:var(--bone);border-bottom-color:var(--amber)}
+.state{margin-top:26px;font:500 .78rem var(--mono);letter-spacing:.06em;color:var(--mute);display:flex;align-items:center;gap:10px}
+.state::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.state.live{color:var(--teal)}
+.state.live::before{background:var(--teal);box-shadow:0 0 10px var(--teal)}
+footer{border-top:1px solid var(--line);padding:28px 0 60px;color:var(--mute);font-size:.9rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 26px;justify-content:space-between}
+footer a:hover{color:var(--bone)}
+@media (max-width:760px){
+ .top .right{display:none}
+ .rel{grid-template-columns:1fr;gap:8px}
+ .rel .links{flex-direction:row;align-items:center;gap:16px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <a class="brand" href="../"><img src="../assets/wordmark.webp" alt="" width="38" height="30">Mayan Reel Studio</a>
+ <span class="crumbs"><a href="../">Home</a> · Changelog</span>
+ <div class="right"><a href="../docs/">Manual</a><a href="../#download">Download</a><a href="../#faq">FAQ</a></div>
+</div></header>
+
+<main class="wrap">
+ <h1>Changelog.</h1>
+ <p class="standfirst">Every published build, newest first — read live from the release feed, so this page cannot drift out of date. Each entry says what changed for you, not what changed in a commit.</p>
+
+ <div class="latest" id="latest" aria-live="polite">
+  <span class="tag">Latest build</span>
+  <h2>Mayan Reel Studio <span id="lv">1.1.33</span></h2>
+  <div class="meta"><span id="ld">published on GitHub</span><span id="ls">installer</span><span>MIT · Windows 10/11 x64</span></div>
+  <p class="notes" id="ln">The steady-fill switch: on the model route you can ask the fill to keep itself consistent across a moving shot. Off by default, because it trades about 5 % of accuracy for about 23 % less flicker.</p>
+  <div class="btns">
+   <a class="btn a" id="lsetup" href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases/latest"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8.2" height="8.2" rx="1.2"/><rect x="12.8" y="3" width="8.2" height="8.2" rx="1.2"/><rect x="3" y="12.8" width="8.2" height="8.2" rx="1.2"/><rect x="12.8" y="12.8" width="8.2" height="8.2" rx="1.2"/></svg><span>Download installer</span></a>
+   <a class="btn" id="lport" href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases/latest"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg><span>Portable EXE</span></a>
+   <a class="btn" href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases"><span>All releases on GitHub</span></a>
+  </div>
+ </div>
+
+ <div class="listhead"><h2>Earlier builds</h2><span id="count"></span></div>
+ <div id="list">
+  <div class="rel"><div class="v">1.1.32<small>2026-11-29</small></div><div class="what"><span class="n">second video backend</span><p>A Replicate token now actually animates a shot. One contract covers MiniMax, Kling and Wan, with the model id chosen in the panel.</p></div><div class="links"><a href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases/tag/v1.1.32">installer</a></div></div>
+  <div class="rel"><div class="v">1.1.31<small>2026-11-29</small></div><div class="what"><span class="n">model fill</span><p>Removing burned-in text gained a model route: a LaMa pass that reconstructs pixels instead of pulling colour from the edges. Fast fill stayed the default.</p></div><div class="links"><a href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases/tag/v1.1.31">installer</a></div></div>
+  <div class="rel"><div class="v">1.1.30<small>2026-11-29</small></div><div class="what"><span class="n">find the text</span><p>On-device OCR finds burned-in subtitles and logos anywhere on screen, and hands you boxes to adjust before anything is removed.</p></div><div class="links"><a href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases/tag/v1.1.30">installer</a></div></div>
+  <div class="rel"><div class="v">1.1.29<small>2026-11-29</small></div><div class="what"><span class="n">Bengali captions, text removal</span><p>Bengali captions detected and inserted offline by default, with cloud engines as an explicit choice. Burned-in text removal with edge-aware fill.</p></div><div class="links"><a href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases/tag/v1.1.29">installer</a></div></div>
+  <div class="rel"><div class="v">1.1.27<small>2026-11-28</small></div><div class="what"><span class="n">local voice</span><p>Free local speech synthesis through F5-TTS, running on your own machine with no key.</p></div><div class="links"><a href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases/tag/v1.1.27">installer</a></div></div>
+ </div>
+ <p class="state" id="state">Showing the builds saved in this page · connecting to GitHub…</p>
+</main>
+
+<footer><div class="wrap">
+ <span>MIT licensed · made by Bugsfree Studio, 2026</span>
+ <div style="display:flex;gap:22px"><a href="../">Home</a><a href="../docs/">Manual</a><a href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases">Releases</a></div>
+</div></footer>
+
+<script>
+/* The list above is a real, static fallback. When the API answers, the page replaces it with the actual feed —
+   so the changelog is correct offline and complete online, and neither copy can go stale silently. */
+(function(){
+ var API='https://api.github.com/repos/bugsfreeweb/MayanReelStudioApp/releases?per_page=40';
+ var list=document.getElementById('list'),state=document.getElementById('state');
+ function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+ function sizeOf(bytes){return bytes?(Math.round(bytes/1048576)+' MB'):''}
+ function dateOf(iso){if(!iso)return '';var d=new Date(iso);return d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}
+ /* Cut on a word boundary, never mid-word: a changelog that stops at "...if you st" reads as broken. */
+ function clamp(s,max){s=(s||'').replace(/\s+/g,' ').trim();if(s.length<=max)return s;
+  var cut=s.slice(0,max),sp=cut.lastIndexOf(' ');return (sp>max*0.6?cut.slice(0,sp):cut).replace(/[.,;:]$/,'')+'…'}
+ function firstLine(s){if(!s)return '';var line=s.split('\n').map(function(l){return l.trim()}).filter(function(l){return l&&!l.startsWith('#')})[0]||'';return clamp(line.replace(/^[-*]\s*/,''),200)}
+
+ fetch(API,{headers:{accept:'application/vnd.github+json'}}).then(function(r){
+  if(!r.ok)throw new Error(String(r.status));
+  return r.json();
+ }).then(function(releases){
+  if(!Array.isArray(releases)||!releases.length)throw new Error('empty');
+  document.getElementById('count').textContent=releases.length+' builds';
+  var newest=releases[0];
+  var ver=(newest.tag_name||'').replace(/^v/,'');
+  var setup=null,port=null;
+  (newest.assets||[]).forEach(function(a){
+   if(/-x64\.exe$/.test(a.name))setup=a;
+   if(/portable\.exe$/.test(a.name))port=a;
+  });
+  document.getElementById('lv').textContent=ver;
+  document.getElementById('ld').textContent=newest.published_at?('published '+dateOf(newest.published_at)):'';
+  document.getElementById('ls').textContent=setup?sizeOf(setup.size)+' installer':'installer';
+  if(setup)document.getElementById('lsetup').href=setup.browser_download_url;
+  if(port){document.getElementById('lport').href=port.browser_download_url
+   var pl=document.getElementById('lport').querySelector('span');pl.textContent='Portable EXE · '+sizeOf(port.size)}
+  var note=(newest.body||'').trim();
+  if(note)document.getElementById('ln').textContent=clamp(note.replace(/^#+\s*/gm,'').replace(/^[-*]\s*/gm,''),520);
+
+  list.textContent='';
+  releases.slice(1).forEach(function(rel){
+   var row=el('div','rel');
+   var v=el('div','v',(rel.tag_name||'').replace(/^v/,''));
+   v.appendChild(el('small',null,dateOf(rel.published_at)));
+   var what=el('div','what');
+   what.appendChild(el('span','n',rel.name&&rel.name.indexOf('v')!==0?rel.name:firstLine(rel.body)||'release'));
+   what.appendChild(el('p',null,firstLine(rel.body)||'See the release notes on GitHub.'));
+   var links=el('div','links');
+   (rel.assets||[]).forEach(function(a){
+    if(!/\.exe$/.test(a.name))return;
+    var t=a.name.indexOf('portable')>=0?'portable':'installer';
+    var link=el('a',null,t+' · '+sizeOf(a.size));
+    link.href=a.browser_download_url;links.appendChild(link);
+   });
+   var notes=el('a',null,'notes');notes.href=rel.html_url;links.appendChild(notes);
+   row.appendChild(v);row.appendChild(what);row.appendChild(links);
+   list.appendChild(row);
+  });
+  state.className='state live';
+  state.textContent='Live from the GitHub release feed · '+releases.length+' builds';
+ }).catch(function(){
+  state.textContent='Showing the builds saved in this page · GitHub could not be reached';
+ });
+})();
+</script>
+</body>
+</html>
