@@ -7,6 +7,8 @@ Bengali first-class, nothing uploaded, MIT licensed.
 
 **[▶ Open the site](https://bugsfreeweb.github.io/MayanReelStudioApp/)** ·
 **[↓ Download the latest build](../../releases/latest)** ·
+**[📖 The manual](https://bugsfreeweb.github.io/MayanReelStudioApp/docs/)** ·
+**[🕘 Changelog](https://bugsfreeweb.github.io/MayanReelStudioApp/changelog/)** ·
 **[Read the source](https://github.com/bugsfreeweb/MayanReelStudio)**
 
 ![A six-second tour of the site: the film leader, the editor panel, the feature reel, the living map and the Bengali title card](assets/readme/demo.gif)
@@ -30,6 +32,8 @@ This is the **public ship repo** for **Mayan Reel Studio**. It hosts three thing
 | What | Where |
 | --- | --- |
 | **Product website** | `index.html` at the repo root — serve via GitHub Pages |
+| **The manual** | `docs/index.html` — what the studio does, and the numbers it was measured at |
+| **Changelog** | `changelog/index.html` — every build, read live from the release feed |
 | **Release builds** (installer + portable) | the [Releases](../../releases) tab |
 | **The app's update feed** | `latest*.yml` attached to each Release — `electron-updater` reads this repo |
 
