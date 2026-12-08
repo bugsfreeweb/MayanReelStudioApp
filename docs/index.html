@@ -104,6 +104,7 @@ footer a:hover{color:var(--bone)}
   <a href="#limits">6 · Limits worth knowing</a>
   <a href="#keys">7 · Keys: any vendor, several keys, free tiers first</a>
   <a href="#flow">8 · Flow: the stages of a film as a graph</a>
+  <a href="#studio">9 · The studio: idea to clip</a>
  </nav>
 
  <main>
@@ -261,7 +262,9 @@ powershell -File docs/free-gpu/owner-checks.ps1        # start, measure, report<
      <tr><td>Cut the silences</td><td><b>Runs.</b> Finds speech, keeps 0.15 s of air at each end, one undo step, own track only.</td></tr>
      <tr><td>Credits</td><td><b>Runs.</b> Opening and closing cards, with an optional logo or still above the title or as a corner mark.</td></tr>
      <tr><td>Export</td><td><b>Runs.</b> Opens the export dialog — you still choose the settings and the folder.</td></tr>
-     <tr><td>Text · Image · Video · Voice · Music · Captions · Effect</td><td><b>Planned.</b> In the model so a film's graph can describe them; the row says <em>planned</em> and refuses out loud rather than pretending.</td></tr>
+     <tr><td>Image · Video · Voice · Music</td><td><b>Run.</b> Through the chains you starred, free first: the stage names the engine it will call, saves what it makes into the media bin, and reports the file it produced.</td></tr>
+     <tr><td>Background</td><td><b>Runs.</b> A procedural background rendered in code on the CPU, with the look and the seconds on the row before it renders.</td></tr>
+     <tr><td>Text · Captions · Effect</td><td><b>Planned.</b> In the model so a film's graph can describe them; the row says <em>planned</em> and refuses out loud rather than pretending.</td></tr>
      <tr><td>Saved flow</td><td><b>Runs.</b> A ticked selection saved as one node, with the edges that crossed it dropped and counted.</td></tr>
     </tbody>
    </table></div>
@@ -273,6 +276,35 @@ powershell -File docs/free-gpu/owner-checks.ps1        # start, measure, report<
     <li><b>A rerun includes what reads it.</b> Play on a stage runs that stage and everything downstream: a descendant left holding an old input is a worse bug than a longer job.</li>
    </ul>
    <p>A flow is saved per project and holds ids and values only — no media, no secrets — so it is not a second project file. It is written under <code>mayanreel-flow:&lt;projectId&gt;</code> in local storage.</p>
+  </section>
+  <section id="studio">
+   <h2>9 · The studio: an idea becomes shots, stills and clips</h2>
+   <p class="lede">Six steps, in the order they were built and measured: the text, the shot list, the still, a code background, the clip, the voice. Every step names the engine that will answer before you spend anything on it.</p>
+
+   <p><b>AI Tools &#9656; Storyboard.</b> Write an idea or paste a script; the planner returns a shot list with a lens, a camera move, a duration and the words. Each shot then has a still (image stage), optionally a code background, and a clip (video stage) — and nothing runs until you press the button on that shot.</p>
+
+   <h3>What each step is measured against</h3>
+   <div class="tbl"><table>
+    <thead><tr><th>Step</th><th>What it does</th><th>What it refuses to claim</th></tr></thead>
+    <tbody>
+     <tr><td><b>Text</b></td><td>Idea or script to a shot list: framing, lens, duration, dialogue and narration</td><td>A Bengali film gets <b>two</b> languages: Bengali script for the words a person hears, English for the fields an image model reads. A line that cannot be said in its own shot is flagged as you type it</td></tr>
+     <tr><td><b>Still</b></td><td>One keyframe per shot, with the shot's own reference pictures in a chosen order</td><td>The keyless free route <b>watermarks</b> the picture even with <code>nologo=true</code>, and the panel says so before it is asked for</td></tr>
+     <tr><td><b>Background</b></td><td>A procedural background rendered in code on the CPU</td><td>Code is cheaper than a model; it is not a filmed plate. Simple geometry and gradients only</td></tr>
+     <tr><td><b>Clip</b></td><td>Still to moving shot through whichever animator you starred</td><td>The built-in stills animator is labelled <em>moves the still</em> — a net does not lift itself</td></tr>
+     <tr><td><b>Voice</b></td><td>The line, spoken, with word timings so captions know where it ends</td><td>Each engine carries its <b>licence</b> and its measured speed: MMS is CC-BY-NC (<em>preview only</em>), Chatterbox is MIT but 38&times; slower than real time</td></tr>
+    </tbody>
+   </table></div>
+
+   <h3>Free first is an order, not a vendor</h3>
+   <p>No stage picks a company. Every chain is sorted by what it costs you: <b>free</b> (local, keyless, or on your own machine) &rarr; <b>trial</b> (a signup credit) &rarr; <b>paid</b> (a funded key). Starring a provider is an instruction and puts it at the head; the rest of the tail still obeys the order. The storyboard prints the chain it will walk — <em>&ldquo;Animators, free first: &hellip;&rdquo;</em> — so the fallback is visible before it is needed.</p>
+
+   <h3>Two habits the shot list keeps</h3>
+   <ul class="plain">
+    <li><b>A lens is a sentence, shown before it is spent.</b> Body, lens, focal length and aperture are written as words into the same prompt the picture model reads, and the shot row shows the sentence it will add. Aperture is decoration until a comparison proves otherwise — the prompt says it, the app does not promise it.</li>
+    <li><b>A long shot is parts, and a second take is a comparison.</b> A shot longer than the model's grid is planned as parts, each continuing from the last frame of the one before; regenerating keeps the earlier take beside the new one instead of erasing what you already liked.</li>
+   </ul>
+
+   <div class="note ok"><b>Measured, not listed.</b> The shot conventions in this manual are the ones that survived a real run: the planner was given a Bengali story on two real models, and the first reply came back with beautiful pictures and <b>no dialogue or narration at all</b> — a silent film. The instruction that asks for a voice is in the prompt because of that run, not because it sounded right.</div>
   </section>
  </main>
 </div>
