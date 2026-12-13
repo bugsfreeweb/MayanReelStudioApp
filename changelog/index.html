@@ -84,7 +84,7 @@ footer a:hover{color:var(--bone)}
 
  <div class="latest" id="latest" aria-live="polite">
   <span class="tag">Latest build</span>
-  <h2>Mayan Reel Studio <span id="lv">1.1.69</span></h2>
+  <h2>Mayan Reel Studio <span id="lv">1.1.70</span></h2>
   <div class="meta"><span id="ld">published on GitHub</span><span id="ls">installer</span><span>MIT · Windows 10/11 x64</span></div>
   <p class="notes" id="ln">Captions are the eleventh and last Flow stage. Add one to a flow and it transcribes the clip you choose and writes the words onto the timeline as ordinary subtitle clips &mdash; retype them, re-time them, burn them into an export. It needs no key: <b>Automatic (free first)</b> uses the local Shruti server when it is running, 22 Indian languages with no download, and only falls back to a cloud vendor that actually holds a key when it is not. The stage says which engine answered and what it heard. Measured on real Bengali speech: every word, <i>heard as bn</i>, entirely offline. The caption panel and the stage now share one transcription path, so they cannot disagree about where a line starts.</p>
   <div class="btns">
@@ -96,6 +96,15 @@ footer a:hover{color:var(--bone)}
 
  <div class="listhead"><h2>Earlier builds</h2><span id="count"></span></div>
  <div id="list">
+      <div class="rel"><div class="v">1.1.70<small>2026-12-13</small></div><div class="what"><span class="n">pictures in, clips out</span>
+<p>Create becomes a room of its own: bring the keyframes you already made — from Google Flow or anywhere else — as reference pictures
+(up to 9, each with a role and an order you control), add one sentence about who is in the clip, and the clip is built from them. A
+second view reads a whole clip script: every CLIP block with its location, cast, keyframe prompts and video prompt becomes a row with its
+own pictures, its own Make clip, and an All to timeline that lays them down in script order. References are a provider capability rather
+than one vendor — Kie&#39;s Seedance 2.x, fal&#39;s reference endpoints, or any custom endpoint that names {references} — and Cinema
+Studio&#39;s Stills step now carries the same per-shot pictures. Also settled here: Pollinations refuses direct API calls (403, missing
+Turnstile token), so stills need a keyed provider.</p></div>
+<div class="links"><a href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases/tag/v1.1.70">installer</a></div></div>
       <div class="rel"><div class="v">1.1.69<small>2026-12-13</small></div><div class="what"><span class="n">one key, everywhere</span><p>A key you saved in Settings &#9656; Providers was invisible to Settings &#9656; API Keys and to the caption pipeline, because the two surfaces stored it under two ids and only ElevenLabs and Kie were bridged between them. The pairing is now derived from the id, so every provider is bridged: measured against a real key store, eleven providers resolve from both ids to the same secret. The settings export writes the active key rather than a multi-key file an older build would read as one wrong key.</p></div><div class="links"><a href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases/tag/v1.1.69">installer</a></div></div>
       <div class="rel"><div class="v">1.1.68<small>2026-12-10</small></div><div class="what"><span class="n">every stage runs</span><p>Captions join the flow, so all eleven stage kinds a film can be described with now do something: a Captions stage transcribes the clip you choose and writes the words as ordinary subtitle clips, automatic meaning the free local Shruti server when it answers. The transcription left the caption panel&rsquo;s hook and became one service both callers share, so the panel and a flow cannot disagree about where a line starts. Measured on real Bengali speech: every word, entirely offline.</p></div><div class="links"><a href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases/tag/v1.1.68">installer</a></div></div>
 <div class="rel"><div class="v">1.1.67<small>2026-12-10</small></div><div class="what"><span class="n">stages that run, and a plan paid for by its shots</span><p>A flow now makes its own title card &mdash; a title, subtitle or name strap as an ordinary editable text clip, on a text row rather than under the footage &mdash; and its own look: one built-in effect on the clip you name, one undo step, never stacked twice on a rerun. The storyboard planner is paid for by the shots it asks for: the output budget follows the shot count and the shot count follows the film&rsquo;s length, so a 20-second idea is planned as five shots instead of &ldquo;at most 24&rdquo;. And a 429 now says which of the two refusals it is &mdash; a per-minute budget, or an account with no credit left, where waiting never helps.</p></div><div class="links"><a href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases/tag/v1.1.67">installer</a></div></div>
