@@ -84,7 +84,7 @@ footer a:hover{color:var(--bone)}
 
  <div class="latest" id="latest" aria-live="polite">
   <span class="tag">Latest build</span>
-  <h2>Mayan Reel Studio <span id="lv">1.1.83</span></h2>
+  <h2>Mayan Reel Studio <span id="lv">1.1.84</span></h2>
   <div class="meta"><span id="ld">published on GitHub</span><span id="ls">installer</span><span>MIT · Windows 10/11 x64</span></div>
   <p class="notes" id="ln">Captions are the eleventh and last Flow stage. Add one to a flow and it transcribes the clip you choose and writes the words onto the timeline as ordinary subtitle clips &mdash; retype them, re-time them, burn them into an export. It needs no key: <b>Automatic (free first)</b> uses the local Shruti server when it is running, 22 Indian languages with no download, and only falls back to a cloud vendor that actually holds a key when it is not. The stage says which engine answered and what it heard. Measured on real Bengali speech: every word, <i>heard as bn</i>, entirely offline. The caption panel and the stage now share one transcription path, so they cannot disagree about where a line starts.</p>
   <div class="btns">
@@ -96,6 +96,12 @@ footer a:hover{color:var(--bone)}
 
  <div class="listhead"><h2>Earlier builds</h2><span id="count"></span></div>
  <div id="list">
+      <div class="rel"><div class="v">1.1.84<small>2026-12-17</small></div><div class="what"><span class="n">imported subtitles show up on the timeline</span>
+<p>Captions exist in two shapes: clips on a Captions track, and cues in the project&#39;s subtitle list. Only the first had a row on the
+timeline, so an SRT import looked like it had done nothing. A Captions cue lane now draws the cues themselves — placed, sized and labelled
+at the current zoom, with a count in the header and a click that seeks to the cue and selects it. No mirrored clips, so the preview, the
+burn-in export and the timeline cannot disagree.</p></div>
+<div class="links"><a href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases/tag/v1.1.84">installer</a></div></div>
       <div class="rel"><div class="v">1.1.83<small>2026-12-17</small></div><div class="what"><span class="n">subtitles on the frame you are looking at</span>
 <p>The desktop captions panel could import an SRT or transcribe a clip but had no control to add a caption, so a subtitle could not be put
 on a frame. Captions now has Add caption at playhead: three seconds at the playhead on a Captions track above the titles, one undo step,
