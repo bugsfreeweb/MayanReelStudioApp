@@ -272,8 +272,10 @@ nav.top .wrap{display:flex;justify-content:space-between;align-items:center;heig
 .board td.n{font:600 1.2rem var(--disp);font-style:italic;color:var(--amber);white-space:nowrap}
 .board td span{display:block;color:var(--mute);font-size:.86rem;margin-top:3px}
 /* play */
-.play{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:44px}
-.pbox{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:24px;min-height:340px;display:grid;align-content:space-between;gap:14px}
+/* minmax(0,…) and min-width:0 on the panels: a grid item defaults to min-width:auto, so the keyboard's
+   ten-key row used to widen its column past the page and gave phones a sideways scroll (measured 44 px at 320). */
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:44px}
+.pbox{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:24px;min-height:340px;display:grid;align-content:space-between;gap:14px;min-width:0}
 .pbox p{color:var(--mute);font-size:.92rem;margin-top:6px}
 .stage3d{perspective:700px;display:grid;place-items:center;height:220px;touch-action:none;cursor:grab}
 .cube{position:relative;width:120px;height:120px;transform-style:preserve-3d;transform:rotateX(var(--rx,-20deg)) rotateY(var(--ry,30deg))}
@@ -281,11 +283,12 @@ nav.top .wrap{display:flex;justify-content:space-between;align-items:center;heig
 .cube i:nth-child(1){transform:translateZ(60px)}.cube i:nth-child(2){transform:rotateY(180deg) translateZ(60px)}
 .cube i:nth-child(3){transform:rotateY(90deg) translateZ(60px)}.cube i:nth-child(4){transform:rotateY(-90deg) translateZ(60px)}
 .cube i:nth-child(5){transform:rotateX(90deg) translateZ(60px)}.cube i:nth-child(6){transform:rotateX(-90deg) translateZ(60px)}
-.kb{display:grid;gap:6px;justify-items:center}
-.kr{display:flex;gap:6px}
-.key{width:clamp(24px,7.4vw,40px);height:clamp(34px,9vw,44px);border:1px solid var(--line);border-bottom-width:4px;border-radius:6px;background:var(--panel2);color:var(--mute);font:500 .85rem var(--mono);cursor:pointer;padding:0;transition:transform .08s,background .08s,color .08s}
+/* The rows shrink to whatever the panel gives them instead of keeping a viewport-sized key width. */
+.kb{display:grid;gap:6px;justify-items:center;max-width:100%}
+.kr{display:flex;gap:6px;max-width:100%;min-width:0}
+.key{flex:0 1 auto;min-width:0;width:clamp(24px,7.4vw,40px);height:clamp(34px,9vw,44px);border:1px solid var(--line);border-bottom-width:4px;border-radius:6px;background:var(--panel2);color:var(--mute);font:500 .85rem var(--mono);cursor:pointer;padding:0;transition:transform .08s,background .08s,color .08s}
 .key.on{background:var(--amber);color:#1A0F00;transform:translateY(3px);border-bottom-width:1px;box-shadow:0 0 24px rgba(242,163,58,.6)}
-.key.sp{width:clamp(150px,40vw,230px)}
+.key.sp{flex:0 1 auto;min-width:0;width:clamp(150px,40vw,230px)}
 .kout{font:500 1.1rem var(--mono);color:var(--amber);min-height:1.6em;text-align:center;word-break:break-all}
 /* schedule */
 .scn{list-style:none;padding:0;margin:44px 0 0;display:grid;gap:0}
@@ -336,7 +339,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:space-bet
 @media (max-width:860px){
  .links,.slate{display:none}
  .hero{min-height:88svh}
- .four,.play,.dl,.cells{grid-template-columns:1fr}
+ .four,.play,.dl,.cells{grid-template-columns:minmax(0,1fr)}
  .cells{grid-template-columns:repeat(2,1fr)}
  .stats{grid-template-columns:repeat(2,1fr)}
  .ui-main{grid-template-columns:1fr}.bin,.insp{display:none}.mon{min-height:210px}
@@ -349,12 +352,22 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:space-bet
  .frame{aspect-ratio:auto;height:210px}
  .logo{font-size:1rem}
  .navcta .btn.g{display:none}
+ /* The board scrolls sideways instead of compressing three columns into 6-character wraps. */
  .board{overflow-x:auto}
- .board table{font-size:.9rem}
+ .board table{font-size:.9rem;min-width:34rem}
  .hero h1{font-size:clamp(2.6rem,13vw,4rem)}
  .hl{height:46px}
  .slate{display:none}
  footer{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:400px){
+ /* 320 px phones: the wordmark label plus the download pill is 328 px of nav inside a 280 px row. The mark stays,
+    the label goes (it is still the link's accessible name), and the page keeps its side gutter smaller. */
+ .wrap{width:min(1200px,100% - 24px)}
+ .logo{font-size:0;gap:0}
+ .logo img{height:28px}
+ .navcta .btn.a.sm{padding:0 12px;gap:6px}
+ .navcta .btn.a.sm .bo{margin-right:-6px}
 }
 /* ===== button system ===== */
 .ic{width:20px;height:20px;flex:none;display:block}
