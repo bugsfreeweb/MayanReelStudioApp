@@ -84,7 +84,7 @@ footer a:hover{color:var(--bone)}
 
  <div class="latest" id="latest" aria-live="polite">
   <span class="tag">Latest build</span>
-  <h2>Mayan Reel Studio <span id="lv">1.1.90</span></h2>
+  <h2>Mayan Reel Studio <span id="lv">1.1.91</span></h2>
   <div class="meta"><span id="ld">published on GitHub</span><span id="ls">installer</span><span>MIT · Windows 10/11 x64</span></div>
   <p class="notes" id="ln">Every shot was animated from its own keyframe, so an assembled film cut from picture to picture. A shot can now be interpolated from its still to the <b>next shot&rsquo;s</b> still &mdash; the join becomes a move. The take records both anchors, so regenerating either picture (or picking another take) marks it <em>outdated</em> with the reason in words, and the take is kept rather than deleted. The free-GPU notebook server takes <code>last_image_url</code> and reports <code>end_frame</code> from the loaded pipeline, refusing a join it cannot make instead of ending a clip somewhere else.</p>
   <div class="btns">
@@ -96,6 +96,11 @@ footer a:hover{color:var(--bone)}
 
  <div class="listhead"><h2>Earlier builds</h2><span id="count"></span></div>
  <div id="list">
+      <div class="rel"><div class="v">1.1.91<small>2026-12-24</small></div><div class="what"><span class="n">a join you can make without a GPU</span>
+<p>Kie's Seedance 2 documents first+last frames, so a shot can be made to land on the next shot's picture with a key and no GPU: the
+app sends first_frame_url and last_frame_url for that model and refuses a last frame on models that have no such input. The storyboard
+planner now writes light as a source and a direction and keeps the same source from shot to shot.</p></div>
+<div class="links"><a href="https://github.com/bugsfreeweb/MayanReelStudioApp/releases/tag/v1.1.91">installer</a></div></div>
       <div class="rel"><div class="v">1.1.90<small>2026-12-24</small></div><div class="what"><span class="n">the box says whether it holds both ends</span>
 <p>Test connection now reads the server's own <code>end_frame</code> answer instead of assuming every pasted address can hold a last frame, so
 "interpolate to the next shot" is offered for a box that can and explained for a box that cannot.</p></div>
